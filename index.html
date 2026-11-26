@@ -55,7 +55,7 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:48px;border-radius:12px;b
 .gap{flex:none;width:52px;min-height:64px;padding:0;background:transparent;border:1.5px dashed #3a3d55;color:var(--mut);font-size:15px}
 .gap.me{background:var(--cy);color:#0a0a0e;border-style:solid}.gap.op{background:var(--rd);color:#fff;border-style:solid}
 .gap.right{outline:3px solid var(--ok);outline-offset:2px}
-.steal button.act{background:var(--rd);color:#fff}
+.steal button.act2{background:var(--ok);color:#0a0a0e}.steal button.act{background:var(--rd);color:#fff}
 .mini{display:inline-flex;width:auto;min-height:36px;font-size:14px;padding:0 10px;background:#23253a;color:var(--ink)}
 button:disabled{opacity:.4;cursor:default}
 .verdict{text-align:center;font-weight:700;font-size:18px;padding:10px;border-radius:12px}.okc{background:#3ddc8422;color:var(--ok)}.noc{background:#ff3b5c22;color:#ff8096}
@@ -84,7 +84,7 @@ const Y=i=>SONGS[i][3];
 const eq='<div class="eq">'+'<i></i>'.repeat(12)+'</div>';
 function snap(){const{hist,...rest}=S;S.hist.push(JSON.stringify(rest));if(S.hist.length>25)S.hist.shift()}
 function undo(){const h=S.hist.pop();if(h){const hist=S.hist;S=JSON.parse(h);S.hist=hist;save()}render()}
-function newTurn(){if(ctrl&&isPlaying){try{ctrl.pause()}catch(e){}}isPlaying=false;S.song=draw();S.pick=null;S.ch=[];S.sel=null;S.res=null;S.bonus=false}
+function newTurn(){if(ctrl&&isPlaying){try{ctrl.pause()}catch(e){}}isPlaying=false;S.song=draw();S.pick=null;S.ch=[];S.sel=null;S.res=null;S.bonus=[]}
 function insert(p,i){p.t.push(i);p.t.sort((a,b)=>Y(a)-Y(b))}
 function fits(t,g,y){return(g===0||Y(t[g-1])<=y)&&(g===t.length||Y(t[g])>=y)}
 const dots=k=>'●'.repeat(k)+'<span style="opacity:.25">'+'●'.repeat(MAXK-k)+'</span>';
@@ -137,7 +137,7 @@ function play(){
   h+=`<div class="card rev"><div><div class="year">${s[3]}</div><div class="art">${esc(s[1])}</div><div class="tit">${esc(s[2])}</div></div></div>
   <div class="verdict ${r.to===S.cur?'okc':'noc'}">${r.buy?esc(p.n)+' kauft die Karte':r.to===S.cur?'✓ Richtig – '+esc(p.n)+' bekommt die Karte':who?'✗ Falsch – '+esc(who)+' klaut die Karte':'✗ Falsch – die Karte ist weg'}</div>
   <div class="panel"><b>Zeitstrahl ${esc(p.n)}</b>${line(S.cur,!r.buy)}</div>
-  <button class="${S.bonus?'green':'ghost'}" id="bonus" ${p.k>=MAXK&&!S.bonus?'disabled':''}>${S.bonus?'✓ ':''}Titel/Interpret erraten: +1 Chip</button>
+  <div class="panel"><b>Titel oder Interpret erraten? +1 Chip</b><div class="steal" style="margin-top:10px">${S.players.map((o,i)=>{const on=(S.bonus||[]).includes(i);return `<button data-bn="${i}" class="${on?'act2':''}" ${o.k>=MAXK&&!on?'disabled':''}>${on?'✓ ':''}${esc(o.n)}</button>`}).join('')}</div></div>
   <button id="next">Nächster Zug</button>`;
  }
  app.innerHTML=h;
@@ -155,8 +155,8 @@ function play(){
   $('#swap').onclick=()=>{snap();p.k--;S.song=draw();S.pick=null;save();render()};
   $('#buy').onclick=()=>{snap();p.k-=3;S.ch.forEach(c=>S.players[c.p].k++);S.ch=[];insert(p,S.song);S.res={to:S.cur,buy:true};save();render()};
  } else {
-  $('#bonus').onclick=()=>{S.bonus=!S.bonus;render()};
-  $('#next').onclick=()=>{snap();if(S.bonus)p.k=Math.min(MAXK,p.k+1);const w=S.players.findIndex(x=>x.t.length>=S.goal);
+  app.querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.bn;S.bonus=Array.isArray(S.bonus)?S.bonus:[];S.bonus=S.bonus.includes(i)?S.bonus.filter(x=>x!==i):[...S.bonus,i];render()});
+  $('#next').onclick=()=>{snap();(Array.isArray(S.bonus)?S.bonus:[]).forEach(i=>{const o=S.players[i];o.k=Math.min(MAXK,o.k+1)});const w=S.players.findIndex(x=>x.t.length>=S.goal);
    if(w>=0){S.phase='win';S.winner=w;save();return render()}S.cur=(S.cur+1)%S.players.length;newTurn();save();render();scrollTo(0,0)};
  }
 }
@@ -168,7 +168,7 @@ function menu(){
  app.innerHTML=`<h1>Menü</h1>${scoreBar()}<button id="back">Weiterspielen</button>
  ${S.players.map((p,i)=>`<div class="panel"><b>${esc(p.n)}</b> · ${p.t.length} Karten · ${p.k} Chips${line(i,false)}</div>`).join('')}
  <button class="ghost" id="new">Neues Spiel / Spieler ändern</button>
- <div class="panel"><b>Regeln</b><p class="hint" style="text-align:left">Song hören und mit + die Lücke im eigenen Zeitstrahl wählen: vor, zwischen oder nach den Jahren. Andere können vor dem Aufdecken einen Chip auf eine andere Lücke setzen; liegt du falsch und sie richtig, klauen sie die Karte. Gesetzte Chips sind weg. Titel/Interpret erraten gibt einen Chip (max. ${MAXK}). 1 Chip: Song tauschen. 3 Chips: Karte kaufen. Wer zuerst ${S.goal} Karten hat, gewinnt.</p></div>`;
+ <div class="panel"><b>Regeln</b><p class="hint" style="text-align:left">Song hören und mit + die Lücke im eigenen Zeitstrahl wählen: vor, zwischen oder nach den Jahren. Andere können vor dem Aufdecken einen Chip auf eine andere Lücke setzen; liegt du falsch und sie richtig, klauen sie die Karte. Gesetzte Chips sind weg. Wer Titel oder Interpret errät, bekommt einen Chip (max. ${MAXK}). 1 Chip: Song tauschen. 3 Chips: Karte kaufen. Wer zuerst ${S.goal} Karten hat, gewinnt.</p></div>`;
  $('#back').onclick=render;$('#new').onclick=()=>{S.phase='setup';save();render()};
 }
 function render(){const on=S.phase==='play';$('#pbar').classList.toggle('hide',!on);document.body.classList.toggle('pb',on);if(on&&S.song!=null)cue(SONGS[S.song][0]);({setup,starts,play,win})[S.phase]()}
