@@ -84,7 +84,7 @@ const Y=i=>SONGS[i][3];
 const eq='<div class="eq">'+'<i></i>'.repeat(12)+'</div>';
 function snap(){const{hist,...rest}=S;S.hist.push(JSON.stringify(rest));if(S.hist.length>25)S.hist.shift()}
 function undo(){const h=S.hist.pop();if(h){const hist=S.hist;S=JSON.parse(h);S.hist=hist;save()}render()}
-function newTurn(){S.song=draw();S.pick=null;S.ch=[];S.sel=null;S.res=null;S.bonus=false}
+function newTurn(){if(ctrl&&isPlaying){try{ctrl.pause()}catch(e){}}isPlaying=false;S.song=draw();S.pick=null;S.ch=[];S.sel=null;S.res=null;S.bonus=false}
 function insert(p,i){p.t.push(i);p.t.sort((a,b)=>Y(a)-Y(b))}
 function fits(t,g,y){return(g===0||Y(t[g-1])<=y)&&(g===t.length||Y(t[g])>=y)}
 const dots=k=>'●'.repeat(k)+'<span style="opacity:.25">'+'●'.repeat(MAXK-k)+'</span>';
@@ -143,7 +143,7 @@ function play(){
  app.innerHTML=h;
  $('#undo').onclick=undo;$('#menu').onclick=menu;
  if(!S.res){
-  $('#sp').onclick=e=>{if(ctrl){e.preventDefault();if(isPlaying){ctrl.pause();return}ctrl.play();setTimeout(()=>{if(!isPlaying){const m=$('#mask');m.classList.add('nudge');const hn=$('#hint2');if(hn)hn.classList.remove('hide')}},1800)}else $('#card').classList.add('playing')};
+  $('#sp').onclick=e=>{if(ctrl){e.preventDefault();if(isPlaying){ctrl.pause();return}const u='spotify:track:'+SONGS[S.song][0];if(loaded!==u){ctrl.loadUri(u);loaded=u}ctrl.play();[700,1500,2500].forEach(t=>setTimeout(()=>{if(!isPlaying)ctrl.play()},t));setTimeout(()=>{if(!isPlaying){const m=$('#mask');m.classList.add('nudge');const hn=$('#hint2');if(hn)hn.classList.remove('hide')}},3200)}else $('#card').classList.add('playing')};
   app.querySelectorAll('.gap').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;
    if(S.sel!=null){if(g!==S.pick&&!S.ch.some(c=>c.g===g)){S.ch.push({p:S.sel,g});S.players[S.sel].k--;S.sel=null}}
    else if(!S.ch.some(c=>c.g===g))S.pick=g;save();render()});
