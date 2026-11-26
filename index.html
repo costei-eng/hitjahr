@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hitjahr Musikspiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tilt+Neon&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Partyabend, laut, aber klar lesbar im Halbdunkel
+   IDEA: eine Spielkarte unter dem Club-Licht – verdeckt, dann umgedreht
+   PICTURE: grosse Karte mit Equalizer-Quadraten; aufgedeckt die Jahreszahl riesig
+   COLOUR and TYPE: Schwarz, Neon-Cyan, Signalrot; Tilt Neon + Rubik
+   LAYOUT: Punkte-Leiste oben, Karte in der Mitte, Daumen-Buttons unten */
+:root{color-scheme:dark;--bg:#0a0a0e;--panel:#15151c;--ink:#f3f4f8;--mut:#9a9cab;--cy:#5ee7ff;--rd:#ff3b5c;--ok:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% -10%,#1b2030 0,var(--bg) 60%);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 28px;min-height:100%;display:flex;flex-direction:column;gap:14px}
+h1{font:400 40px/1.05 'Tilt Neon',sans-serif;margin:6px 0 0;color:var(--cy);text-shadow:0 0 14px #5ee7ff88;text-align:center}
+.sub{color:var(--mut);text-align:center;margin:0;font-size:15px}
+button,.btn{font:500 17px Rubik,sans-serif;min-height:52px;border-radius:14px;border:0;padding:0 18px;cursor:pointer;color:#0a0a0e;background:var(--cy);display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid #34364a}
+.red{background:var(--rd);color:#fff}.green{background:var(--ok)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.panel{background:var(--panel);border-radius:18px;padding:16px;border:1px solid #23253a}
+label{font-size:14px;color:var(--mut)}
+input{font:16px Rubik,sans-serif;width:100%;min-height:48px;border-radius:12px;border:1.5px solid #34364a;background:#0e0e14;color:var(--ink);padding:0 14px}
+.plist{display:grid;gap:8px;margin:8px 0 12px}.prow{display:grid;grid-template-columns:1fr 48px;gap:8px}
+.prow button{min-height:48px;padding:0;background:#23253a;color:var(--ink)}
+.score{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;background:var(--panel);border:1.5px solid #2a2c40;border-radius:999px;padding:7px 14px;font-size:15px;white-space:nowrap}
+.chip b{color:var(--cy);margin-left:6px}.chip.on{border-color:var(--cy);box-shadow:0 0 12px #5ee7ff55}
+.turn{text-align:center;font-size:18px}.turn b{color:var(--cy);font-size:22px}
+.card{position:relative;aspect-ratio:1/1;width:min(100%,420px);margin:0 auto;border-radius:24px;background:#111118;border:2px solid #2a2c40;overflow:hidden;display:grid;place-items:center;text-align:center;padding:20px;transition:transform .5s}
+.card.rev{border-color:var(--cy);box-shadow:0 0 26px #5ee7ff44}
+.eq{position:absolute;inset:auto 14px 14px;display:grid;grid-template-columns:repeat(12,1fr);gap:5px;align-items:end;height:42%;opacity:.9}
+.eq i{display:block;background:repeating-linear-gradient(to top,var(--rd) 0 10px,transparent 10px 15px);border-radius:3px;height:30%}
+.playing .eq i{animation:b 0.9s ease-in-out infinite alternate}
+@keyframes b{to{height:100%}}
+.q{font:400 120px/1 'Tilt Neon';color:var(--cy);text-shadow:0 0 22px #5ee7ffaa;position:relative;margin-bottom:30%}
+.year{font:400 clamp(84px,26vw,132px)/1 'Tilt Neon';color:var(--cy);text-shadow:0 0 22px #5ee7ffaa}
+.art{font-size:20px;font-weight:700;margin-top:10px}.tit{font-size:18px;color:#d9dbe6;text-wrap:balance}
+.hint{color:var(--mut);font-size:14px;text-align:center;margin:0}
+.steal{display:flex;flex-wrap:wrap;gap:8px}.steal button{width:auto;flex:1 1 40%;min-height:46px;background:#23253a;color:var(--ink);font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top small{color:var(--mut)}
+.top button{width:auto;min-height:44px;padding:0 14px;font-size:15px}
+.list{display:grid;gap:10px}.sc{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:12px}
+.sc .y{font:400 34px/1 'Tilt Neon';color:var(--cy)}.sc small{color:var(--mut);display:block}
+.win{text-align:center}.win .year{font-size:64px}
+.hide{display:none!important}
+#pbar{position:fixed;left:0;right:0;bottom:0;background:#0a0a0ef2;border-top:1px solid #23253a;padding:10px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));z-index:5}
+#pin{max-width:560px;margin:0 auto;position:relative;height:80px;border-radius:12px;overflow:hidden}
+#mask{position:absolute;inset:0 76px 0 0;background:#15151c;display:flex;align-items:center;padding-left:14px;color:var(--mut);font-size:14px;z-index:2}
+body.pb .wrap{padding-bottom:130px}
+@media (prefers-reduced-motion:reduce){.playing .eq i{animation:none;height:70%}.card{transition:none}}
+</style></head><body><div class="wrap" id="app"></div><div id="pbar" class="hide"><div id="pin"><div id="emb"></div><div id="mask">Titel verdeckt · Play rechts →</div></div></div>
+<script>const SONGS=[["1uRKT2LRANv4baowBWHfDS","Bill Haley & His Comets","(We're Gonna) Rock Around The Clock",1954],["4gphxUgq0JSFv2BCLhNDiE","Elvis Presley","Jailhouse Rock",1957],["2QfiRTz5Yc8DdShCxG1tB2","Chuck Berry","Johnny B. Goode",1958],["5fBW0GEj10MnigsKIWXqcb","Ritchie Valens","La Bamba",1958],["2HoqbEOXgbDSLZ5XCePEXt","Ray Charles","Hit the Road Jack",1961],["2EPr9Wx7e1cpGEbNAtuN7x","The Beach Boys","Surfin' U.S.A.",1963],["3v9xlH6BpmRbqL7hgNJhfT","The Beach Boys","I Get Around",1964],["6tZdL3Zp8JgrfDbsSeSV1S","The Kinks","You Really Got Me",1964],["2PzU4IB8Dr6mxV3lHuaG34","The Rolling Stones","(I Can't Get No) Satisfaction",1965],["3AhXZa8sUQht0UEdBJgpGc","Bob Dylan","Like a Rolling Stone",1965],["52FlwUMMDnTK8TGkCag9Jd","The Supremes","Stop! In The Name Of Love",1965],["2PneNdtypG6XcgmWmGd9FI","Nancy Sinatra","These Boots Are Made for Walkin'",1965],["3TlIt0ReIxPsVZcOEivT5U","Tom Jones","It's Not Unusual",1965],["6aU6a9tdn2vHhnPGlboFZX","The Beach Boys","Good Vibrations",1966],["1CSLeVCXmetBh8IkTPMFdL","The Monkees","I'm a Believer",1966],["74VR3AkGPhbYXnxcOYa16x","Frank Sinatra","Strangers In The Night",1966],["7s25THrKz86DM225dOYwnr","Aretha Franklin","Respect",1967],["5uvosCdMlFdTXhoazkTI5R","The Doors","Light My Fire",1967],["7uEcCGtM1FBBGIhPozhJjv","The Monkees","Daydream Believer",1967],["66ujRcQB3xjilVohGyvTKM","Scott McKenzie","San Francisco (Be Sure to Wear Flowers in Your Hair)",1967],["1JO1xLtVc8mWhIoE3YaCL0","The Turtles","Happy Together",1967],["6iKSKHgjyeDhD8iisd4PLL","Simon & Garfunkel","Mrs. Robinson",1968],["1tqT6DhmsrtQgyCKUwotiw","Marvin Gaye","I Heard It Through The Grapevine",1968],["2v8B8d17Xxu9uLU5sNiHSL","Tom Jones","Delilah",1968],["6dGnYIeXmHdcikdzNNDMm2","The Beatles","Here Comes The Sun",1969],["3spdoTYpuCpmq19tuD0bOe","Frank Sinatra","My Way",1969],["0hCB0YR03f6AmQaHbwWDe8","Led Zeppelin","Whole Lotta Love",1969],["1hYFLBnrOM6gABSOvT3xa8","David Bowie","Space Oddity",1969],["62AuGbAkt8Ox2IrFFb8GKV","Neil Diamond","Sweet Caroline",1969],["7iN1s7xHE4ifF5povM6A48","The Beatles","Let It Be",1970],["4Tjs8b6jL1s18sjURJtswp","The Kinks","Lola",1970],["2LawezPeJhN4AWuSB0GtAU","Creedence Clearwater Revival","Have You Ever Seen The Rain",1970],["38zsOOcu31XbbYj9BIPUF1","Elton John","Your Song",1970],["7pKfPomDEeI4TPT6EOYjn9","John Lennon","Imagine",1971],["1fDsrQ23eTAVFElUMaf38X","Don McLean","American Pie",1971],["3gdewACMIVMEWVbyb8O9sY","Elton John","Rocket Man (I Think It's Going To Be A Long, Long Time)",1972],["5p3JunprHCxClJjOmcLV8G","Lou Reed","Walk On the Wild Side",1972],["1bemzBGOFiuaSBkHWGlokm","Deep Purple","Smoke On The Water",1973],["70C4NyhjD5OZUMzvWZ3njJ","Billy Joel","Piano Man",1973],["3Dy4REq8O09IlgiwuHQ3sk","ABBA","Waterloo",1974],["7e89621JPkKaeDSTQ3avtg","Lynyrd Skynyrd","Sweet Home Alabama",1974],["3PQLYVskjUeRmRIfECsL0X","Bob Marley & The Wailers","No Woman No Cry",1974],["3z8h0TU7ReDPLIbEnYhWZb","Queen","Bohemian Rhapsody",1975],["2TxCwUlqaOH3TIyJqGgR91","ABBA","Mamma Mia",1975],["6OuRbvP4PgbuzBIapVzmFJ","Rod Stewart","Sailing",1975],["1rh232CwAy3EDEWFJkwH88","Eagles","Hotel California",1976],["3WMbD1OyfKuwWDWMNbPQ4g","Boney M.","Daddy Cool",1976],["4pbJqGIASGPr0ZpGpnWkDn","Queen","We Will Rock You",1977],["0qemIQjSxcKyf42VPfZnfa","Bee Gees","Night Fever",1977],["2JoZzpdeP2G6Csfdq5aLXP","Bee Gees","How Deep Is Your Love",1977],["1vCBk33l9HaWp5FOnhSGxk","Donna Summer","I Feel Love",1977],["7rIovIsXE6kMn629b7kDig","Gloria Gaynor","I Will Survive",1978],["3ypMsqUwfNFMiooMLVHfkp","Village People","YMCA",1978],["4qL9VYPB4XwJKAOq4xn2Mh","CHIC","Le Freak",1978],["5lWSa1rmuSL6OBPOnkAqoa","Boney M.","Rasputin",1978],["78His8pbKjbDQF7aX5asgv","Boney M.","Rivers of Babylon",1978],["37Tmv4NnfQeb0ZgUC4fOJj","Dire Straits","Sultans Of Swing",1978],["3vkQ5DAB1qQMYO4Mr9zJN6","ABBA","Gimme! Gimme! Gimme! (A Man After Midnight)",1979],["3IQFZgYuTXP1ukus0z77ol","Sister Sledge","We Are Family",1979],["1oYYd2gnWZYrt89EBXdFiO","The Police","Message In A Bottle",1979],["2zYzyRzz6pRmhPzyfMEC8s","AC/DC","Highway to Hell",1979],["6S9q9mEifNdnTNlli2xSuD","KISS","I Was Made For Lovin' You",1979],["3K7Q9PHUWPTaknlbFPThn2","Kool & The Gang","Celebration",1980],["5O4erNlJ74PIF6kGol1ZrC","Bob Marley & The Wailers","Could You Be Loved",1980],["77NNZQSqzLNqh2A9JhLRkg","Journey","Don't Stop Believin'",1981],["18AXbzPzBS8Y3AkgSxzJPb","Phil Collins","In The Air Tonight",1981],["0cGG2EouYCEEC3xfa0tDFV","Soft Cell","Tainted Love",1981],["5pSvjjfsh34sLrkYSNGCl4","Men At Work","Down Under",1981],["0odIT9B9BvOCnXfS0e4lB5","Kim Carnes","Bette Davis Eyes",1981],["2374M0fQpWi3dLnB54qaLX","TOTO","Africa",1982],["5ChkMS8OtdzJeqyybCc9R5","Michael Jackson","Billie Jean",1982],["1OOtq8tRnDM8kG2gqUPjAj","Michael Jackson","Beat It",1982],["2KH16WveTQWT6KOG9Rg6e2","Survivor","Eye of the Tiger",1982],["3MrWxJaD2AT0W9DjWF64Vm","Dexys Midnight Runners","Come On Eileen",1982],["1jDJFeK9x3OZboIAHsY9k2","Elton John","I'm Still Standing",1983],["1JSTJqkT5qHq8MDJnJbRE1","The Police","Every Breath You Take",1983],["4y1LsJpmMti1PfRQV9AWWe","Cyndi Lauper","Girls Just Want to Have Fun",1983],["1TfqLAPs4K3s2rJMoCokcS","Eurythmics","Sweet Dreams (Are Made Of This)",1983],["3XDeeP9wBZzGhIPZmLfEEx","Culture Club","Karma Chameleon",1983],["10I09MLZCY4pK37XxAfkw0","Spandau Ballet","True",1983],["5zA8vzDGqPl2AzZkEYQGKh","Billy Joel","Uptown Girl",1983],["1DxT6f6mH7kLriOUWbujup","Lionel Richie","All Night Long (All Night)",1983],["3cbV252akVZInSvJk7jAYX","Irene Cara","Flashdance...What a Feeling",1983],["05wIrZSwuaVWhcv5FfqeH0","Katrina & The Waves","Walking On Sunshine",1983],["6jdhEJvstaoKKpxCHgIbUo","Nena","99 Luftballons",1983],["7wuJGgpTNzbUyn26IOY6rj","Bonnie Tyler","Total Eclipse of the Heart",1983],["7iAqvWLgZzXvH38lA06QZg","Queen","I Want To Break Free",1984],["1uvyZBs4IZYRebHIB1747m","Prince","Purple Rain",1984],["0ikz6tENMONtK6qGkOrU3c","Wham!","Wake Me Up Before You Go-Go",1984],["5WDLRQ3VCdVrKw0njWe5E5","George Michael","Careless Whisper",1984],["2WfaOiMkCvy7F5fcp2zZ8L","a-ha","Take on Me",1984],["7FwBtcecmlpc1sLySPXeGE","Bruce Springsteen","Dancing In the Dark",1984],["3ErsOxqe2RmXkR65wkygDz","Tina Turner","What's Love Got to Do with It",1984],["6Fba9RZtC6vTY814JToDtP","Van Halen","Jump",1984],["6W2VbtvMrDXm5vYeB7amkO","Kenny Loggins","Footloose",1984],["0GONea6G2XdnHWjNZd6zt3","Bryan Adams","Summer Of '69",1984],["7hkOgKKybgawYUcrkZD3wV","Opus","Live Is Life",1984],["1Hv1VTm8zeOeybub15mA2R","Sade","Smooth Operator",1984],["0DfG1ltJnZyq4Tx3ZLL7ZU","Falco","Rock Me Amadeus",1985],["2aEuA8PSqLa17Y4hKPj5rr","Modern Talking","Cheri Cheri Lady",1985],["37ZJ0p5Jm13JPevGcx4SkF","Bon Jovi","Livin' On A Prayer",1986],["6r8k1vznHrzlEKYxL4dZEe","Madonna","La Isla Bonita",1986],["62LJFaYihsdVrrkgUOJC05","Prince","Kiss",1986],["3MrRksHupTVEQ7YbA0FsZK","Europe","The Final Countdown",1986],["5zWZ9iNevP0397xB3jWV2z","Modern Talking","Brother Louie",1986],["15MJ5NThPjj6xhPcts8MiY","Berlin","Take My Breath Away",1986],["2tUBqZG2AbRi7Q0BIrVrEj","Whitney Houston","I Wanna Dance with Somebody (Who Loves Me)",1987],["4PTG3Z6ehGkBFwjybzWkR8","Rick Astley","Never Gonna Give You Up",1987],["3X7uFMzJrEE0sxn62qd8Ch","Starship","Nothing's Gonna Stop Us Now",1987],["7snQQk1zcKl8gZ92AnueZW","Guns N' Roses","Sweet Child O' Mine",1988],["7akWKDSf4k0Q0AHGoG91hu","Roxette","The Look",1988],["5YbgcwHjQhdT1BYQ4rxWlD","Bobby McFerrin","Don't Worry Be Happy",1988],["1z3ugFmUKoCzGsI6jdY4Ci","Madonna","Like a Prayer",1989],["1NCuYqMc8hKMb4cpNTcJbD","Phil Collins","Another Day in Paradise",1989],["6xepovPqjvrkEw9Y5AMmTm","Kaoma","Lambada",1989],["4UCTgh5jvtqoaMX6MAhUNn","Depeche Mode","Personal Jesus",1990],["2Ss3ethysnHzTMfZXfNVsG","Roxette","It Must Have Been Love",1990],["5GHY1DFWKz3Prg2V0Iodqo","Sinéad O'Connor","Nothing Compares 2 U",1990],["3XVozq1aeqsJwpXrEZrDJ9","Vanilla Ice","Ice Ice Baby",1990],["71g0X9Lq4HZLv7Bw3dOVG0","Bryan Adams","(Everything I Do) I Do It for You",1991],["4CeeEOM32jQcH3eN9Q2dGj","Nirvana","Smells Like Teen Spirit",1991],["31AOj9sFz2gM0O3hMARRBx","R.E.M.","Losing My Religion",1991],["3ovjw5HZZv43SxTwApooCM","Scorpions","Wind of Change",1991],["4eHbdreAnSOrDDsFfc4Fpm","Whitney Houston","I Will Always Love You",1992],["6PypGyiu0Y2lCDBN1XZEnP","R.E.M.","Everybody Hurts",1992],["3d9DChrdc6BOeFsbrZ3Is0","Red Hot Chili Peppers","Under the Bridge",1992],["4TOGkYS141L15SkVosAp7Z","Dr. Alban","It's My Life",1992],["5uFYYOyT3EclOVhiFzPJSz","SNAP!","Rhythm Is A Dancer",1992],["6kWJvPfC4DgUpRsXKNa9z9","Ace of Base","All That She Wants",1992],["7JkZ2hQdDonRURJjlMuh8q","Haddaway","What Is Love",1993],["1hGvGM76KOX6tpAyaHB0au","2 Unlimited","No Limit",1993],["6mhw2fEPH4fMF0wolNm96e","Los Del Rio","Macarena",1993],["4UrgDocbHywDZv2f3mBhCq","Meat Loaf","I'd Do Anything For Love (But I Won't Do That)",1993],["7EZC6E7UjZe63f1jRmkWxt","The Cranberries","Zombie",1994],["1qPbGZqppFwLwcBC1JQ6Vr","Oasis","Wonderwall",1995],["7ppPZa3TRUSGKaks9wH7VT","Oasis","Don't Look Back In Anger",1995],["29YBihzQOmat0U74k4ukdx","Alanis Morissette","Ironic",1995],["2PQ5At0Rnm4ogInS1ejZYl","Coolio","Gangsta's Paradise",1995],["6urCAbunOQI4bLhmGpX7iS","No Doubt","Don't Speak",1996],["1Je1IMUlBXcx1Fz0WE7oPT","Spice Girls","Wannabe",1996],["0Q0IVlqMV64kNLlwjPj0Hl","Fugees","Killing Me Softly With His Song",1996],["1di1BEgJYzPvXUuinsYJGP","Backstreet Boys","Everybody (Backstreet's Back)",1997],["33LC84JgLvK2KuW43MfaNq","Celine Dion","My Heart Will Go On",1997],["5ZrDlcxIDZyjOzHdYW1ydr","Aqua","Barbie Girl",1997],["1M2nd8jNUkkwrc1dgBPTJz","Robbie Williams","Angels",1997],["5qGwqO0lkbBXw4xNfzT7SF","Spice Girls","Spice Up Your Life",1997],["2goLsvvODILDzeeiT4dAoR","Cher","Believe",1998],["0weAUscowxeqDtpCgtbpgp","Will Smith","Gettin' Jiggy Wit It",1998],["3MjUtNVVq3C8Fn0MP3zhXa","Britney Spears","...Baby One More Time",1999],["7lMIJ4EFWRVoAIPDpeGyM3","Eiffel 65","Blue (Da Ba Dee)",1999],["6x4tKaOzfNJpEJHySoiJcs","Lou Bega","Mambo No. 5 (a Little Bit of...)",1999],["0Ph6L4l8dYUuXFmb71Ajnd","Ricky Martin","Livin' la Vida Loca",1999],["0v1XpBHnsbkCn7iJ9Ucr1l","Bon Jovi","It's My Life",2000],["5LIQBa14xlboDhAjw4tFaR","Shaggy, Rik Rok","It Wasn't Me",2000],["0DiWol3AO6WpXZgp0goxAV","Daft Punk","One More Time",2000],["3E7ZwUMJFqpsDOJzEkBrQ7","Kylie Minogue","Can't Get You out of My Head",2001],["2Ms33RTRCT6gArrpcrPxmo","Robbie Williams","Feel",2002],["1a3xfVZyJnlKn4t65ccBbp","Eminem","Lose Yourself",2002],["7lQ8MOhq6IN2w8EYcFNSUk","Eminem","Without Me",2002],["6UEfyhyfhYQsyipxOd95Ie","Las Ketchup","The Ketchup Song (Aserejé)",2002],["2PpruBYCo4H7WOBJ7Q2EwM","Outkast","Hey Ya!",2003],["0TwBtDAWpkpM3srywFVOV5","Beyoncé","Crazy In Love",2003],["0xmjwnQ3FNE6HuWCt2nHdZ","Black Eyed Peas","Where Is The Love?",2003],["6bK9BH9Ts8Gj5JFvnQkzak","Sean Paul","Get Busy",2003],["3ZFTkvIE7kyPt6Nu3PEa7V","Shakira","Hips Don't Lie",2005],["1vxw6aYJls2oq3gW0DujAo","Gnarls Barkley","Crazy",2006],["1L5tZi0izXsi5Kk5OJf4W0","Amy Winehouse","Rehab",2006],["30FURVTCpbKyykjSEQzGkH","Amy Winehouse","Back To Black",2006],["4wH4dJgrsxONID6KS2tDQM","Nelly Furtado","Maneater",2006],["49FYlytm3dAAraYgpoJZux","Rihanna","Umbrella",2007],["3Fcfwhm8oRrBvBZ8KGhtea","Coldplay","Viva La Vida",2008],["1QV6tiMFM6fSOKOGLMHYYg","Lady Gaga","Poker Face",2008],["14iN3o8ptQ8cFVZTEmyQRV","Katy Perry","I Kissed A Girl",2008],["4kLLWz7srcuLKA7Et40PQR","Black Eyed Peas","I Gotta Feeling",2009],["63Tl9k1sH8tznn3bqoMuyF","Shakira","Waka Waka (This Time for Africa)",2010],["4lCv7b86sLynZbXhfScfm2","Katy Perry","Firework",2010],["4OSBTYWVwsQhGLF9NHvIbR","Adele","Rolling in the Deep",2010],["47Slg6LuqLaX0VodpSCvPt","Bruno Mars","Just the Way You Are",2010],["0U10zFw4GlBacOy9VDGfGL","Rihanna","We Found Love",2011],["6md4w95cnKaW64JyEQ3A0L","Gotye","Somebody That I Used to Know",2011],["0aNeIicoavicvcpf1QsxEU","Adele","Skyfall",2012],["3w3y8KPTfNeOKPiqUTakBh","Bruno Mars","Locked out of Heaven",2012],["27tNWlhdAryQY04Gb2ZhUI","Katy Perry","Roar",2013],["69kOkLUCkxIZYexIgSG8rq","Daft Punk","Get Lucky",2013],["0eMxgAHmuvoqpLyYQrbKvQ","Pharrell Williams","Happy",2013],["0nrRP2bk19rLc0orkWPQk2","Avicii","Wake Me Up",2013],["0cqRj7pUJDkTCEsJkx8snD","Taylor Swift","Shake It Off",2014],["1u8c2t2Cy7UBoG4ArRcF5g","Taylor Swift","Blank Space",2014],["4VrWlk8IQxevMvERoX08iC","Sia","Chandelier",2014],["23ihGIrYOSzNNGJ6STAxI4","Lukas Graham","7 Years",2015],["6JV2JOEocMgcZxYSZelKcc","Justin Timberlake","CAN'T STOP THE FEELING!",2016],["7qiZfU4dY1lWllzX7mPBI3","Ed Sheeran","Shape of You",2017],["6habFhsOp2NvshLv26DqMb","Luis Fonsi","Despacito",2017],["7qEHsqek33rTcFNT9PFqLf","Lewis Capaldi","Someone You Loved",2018],["0VjIjW4GlUZAMYd2vXMi3b","The Weeknd","Blinding Lights",2019],["2ThsBNtjuUEERqcpXQEoYR","Dua Lipa","Don't Start Now",2019],["2Fxmhks0bxGSBdJ92vM42m","Billie Eilish","bad guy",2019],["5uu0D02efCoFMQiLYFT32e","Dua Lipa","Levitating",2020],["3USxtqRwSYz57Ewm6wWRMp","Glass Animals","Heat Waves",2020],["5wANPM4fQCJwkGd4rN57mH","Olivia Rodrigo","drivers license",2021],["4Dvkj6JhhA12EX05fT7y2e","Harry Styles","As It Was",2022],["7DSAEUvxU8FajXtRloy8M0","Miley Cyrus","Flowers",2023]];
+{
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='hitjahr-v1';
+let ctrl=null,pend=null,loaded=null,isPlaying=false;
+window.onSpotifyIframeApiReady=API=>{API.createController($('#emb'),{width:'100%',height:80,uri:pend||'spotify:track:'+SONGS[0][0]},c=>{ctrl=c;loaded=pend;c.addListener('playback_update',e=>{isPlaying=!e.data.isPaused;const cd=$('#card');if(cd)cd.classList.toggle('playing',isPlaying);const b=$('#sp');if(b)b.textContent=isPlaying?'❚❚ Pause':'▶ Song abspielen'});render()})};
+function cue(id){const u='spotify:track:'+id;pend=u;if(ctrl&&loaded!==u){ctrl.loadUri(u);loaded=u}}
+let S=load()||{phase:'setup',players:[{n:'Bertram',c:0},{n:'Samira',c:0}],goal:10,deck:[],cur:0,song:null,rev:false,starts:[],hist:[]};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(){if(!S.deck.length)S.deck=shuffle(SONGS.map((_,i)=>i));return S.deck.pop()}
+const eq='<div class="eq">'+'<i></i>'.repeat(12)+'</div>';
+function snap(){S.hist.push(JSON.stringify({players:S.players,cur:S.cur,song:S.song,rev:S.rev,deck:S.deck}));if(S.hist.length>20)S.hist.shift()}
+function undo(){const h=S.hist.pop();if(h)Object.assign(S,JSON.parse(h));render()}
+function scoreBar(){return '<div class="score">'+S.players.map((p,i)=>`<div class="chip${i===S.cur&&S.phase==='play'?' on':''}">${esc(p.n)}<b>${p.c}</b></div>`).join('')+'</div>'}
+
+function setup(){
+ app.innerHTML=`<h1>Hitjahr</h1><p class="sub">${SONGS.length} Welthits von ${SONGS[0][3]} bis ${SONGS[SONGS.length-1][3]} · Musik über Spotify</p>
+ <div class="panel"><label>Spieler oder Teams</label><div class="plist" id="pl">${S.players.map((p,i)=>`<div class="prow"><input id="p${i}" value="${esc(p.n)}" aria-label="Spieler ${i+1}"><button data-del="${i}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
+ <button class="ghost" id="add">+ Spieler hinzufügen</button>
+ <div style="margin-top:14px"><label for="goal">Karten zum Sieg</label><input id="goal" type="number" min="3" max="30" value="${S.goal}"></div></div>
+ <button id="go">Spiel starten</button>
+ <p class="hint">Jede Person erhält zuerst eine offene Startkarte. Jahreszahlen und Chips führt ihr auf Papier, die App zählt die Karten.</p>`;
+ const keep=()=>{S.players=S.players.map((p,i)=>({n:($('#p'+i).value||'').trim()||('Spieler '+(i+1)),c:0}));S.goal=Math.max(3,+$('#goal').value||10)};
+ $('#add').onclick=()=>{keep();if(S.players.length<10)S.players.push({n:'Spieler '+(S.players.length+1),c:0});setup()};
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{keep();if(S.players.length>1)S.players.splice(+b.dataset.del,1);setup()});
+ $('#go').onclick=()=>{keep();S.deck=shuffle(SONGS.map((_,i)=>i));S.starts=S.players.map(()=>draw());S.players.forEach(p=>p.c=1);S.cur=0;S.hist=[];S.phase='starts';save();render()};
+}
+function starts(){
+ app.innerHTML=`<h1>Startkarten</h1><p class="sub">Jede Person schreibt ihre Karte auf – sie ist der Anfang ihres Zeitstrahls.</p>
+ <div class="list">${S.players.map((p,i)=>{const s=SONGS[S.starts[i]];return `<div class="sc"><div class="y">${s[3]}</div><div><b>${esc(p.n)}</b><small>${esc(s[1])} – ${esc(s[2])}</small></div></div>`}).join('')}</div>
+ <button id="go">Los geht's</button>`;
+ $('#go').onclick=()=>{S.phase='play';S.song=draw();S.rev=false;save();render()};
+}
+function play(){
+ const p=S.players[S.cur], s=SONGS[S.song];
+ const url='https://open.spotify.com/track/'+encodeURIComponent(s[0]);
+ const others=S.players.map((o,i)=>i===S.cur?'':`<button data-steal="${i}">${esc(o.n)} klaut</button>`).join('');
+ app.innerHTML=`<div class="top"><small>Noch ${S.deck.length} Songs im Stapel</small><div style="display:flex;gap:8px"><button class="ghost" id="undo">↶ Zurück</button><button class="ghost" id="menu">Menü</button></div></div>
+ ${scoreBar()}
+ <div class="turn">Dran: <b>${esc(p.n)}</b></div>
+ ${S.rev?`<div class="card rev"><div><div class="year">${s[3]}</div><div class="art">${esc(s[1])}</div><div class="tit">${esc(s[2])}</div></div></div>
+  <div class="row"><button class="green" id="ok">✓ Richtig</button><button class="red" id="no">✗ Falsch</button></div>
+  ${S.players.length>1?`<div class="steal">${others}</div>`:''}
+  <p class="hint">Richtig: ${esc(p.n)} bekommt die Karte. Hat jemand mit einem Chip richtig getippt, auf «klaut» tippen.</p>`
+ :`<div class="card" id="card">${eq}<div class="q">?</div></div>
+  ${ctrl?'<button id="sp">▶ Song abspielen</button>':'<a class="btn" id="sp" href="'+url+'" target="_blank" rel="noopener">▶ Song in Spotify abspielen</a>'}
+  <button class="ghost" id="rev">Karte aufdecken</button>
+  <p class="hint">${ctrl?'Falls nichts tönt: einmal direkt auf den grünen Play-Knopf unten rechts tippen. Ohne Spotify-Login im Browser gibt es 30-Sekunden-Ausschnitte.':'Spotify-Player lädt … sonst öffnet der Knopf die Spotify-App.'}</p>`}`;
+ $('#undo').onclick=undo;$('#menu').onclick=menu;
+ if(!S.rev){$('#sp').onclick=e=>{if(ctrl){e.preventDefault();ctrl.togglePlay()}else $('#card').classList.add('playing')};$('#rev').onclick=()=>{snap();S.rev=true;save();render()}}
+ else{
+  const next=gain=>{snap();if(gain!=null)S.players[gain].c++;const w=S.players.findIndex(x=>x.c>=S.goal);if(w>=0){S.phase='win';S.winner=w;save();return render()}S.cur=(S.cur+1)%S.players.length;S.song=draw();S.rev=false;save();render();scrollTo(0,0)};
+  $('#ok').onclick=()=>next(S.cur);$('#no').onclick=()=>next(null);
+  app.querySelectorAll('[data-steal]').forEach(b=>b.onclick=()=>next(+b.dataset.steal));
+ }
+}
+function win(){
+ const p=S.players[S.winner];
+ app.innerHTML=`<h1>Gewonnen!</h1><div class="card rev win"><div><div class="year">${esc(p.n)}</div><div class="art">${p.c} Karten im Zeitstrahl</div></div></div>${scoreBar()}
+ <button id="again">Neue Runde, gleiche Spieler</button><button class="ghost" id="undo">↶ Letzten Zug zurück</button>`;
+ $('#again').onclick=()=>{S.phase='setup';render()};$('#undo').onclick=()=>{S.phase='play';undo()};
+}
+function menu(){
+ app.innerHTML=`<h1>Menü</h1>${scoreBar()}
+ <button id="back">Weiterspielen</button><button class="ghost" id="skip">Song überspringen</button><button class="ghost" id="new">Neues Spiel / Spieler ändern</button>
+ <div class="panel"><b>Regeln kurz</b><p class="hint" style="text-align:left">Song hören, Karte im eigenen Zeitstrahl vor, zwischen oder nach den bisherigen Jahren einordnen. Aufdecken: stimmt die Stelle, gibt es die Karte. Mit einem Chip dürfen andere vor dem Aufdecken eine andere Stelle tippen und bei Erfolg die Karte klauen. Titel und Interpret richtig genannt: einen Chip nehmen. Wer zuerst ${S.goal} Karten hat, gewinnt.</p></div>`;
+ $('#back').onclick=render;$('#skip').onclick=()=>{S.song=draw();S.rev=false;save();render()};
+ $('#new').onclick=()=>{S.phase='setup';save();render()};
+}
+function render(){const on=S.phase==='play';$('#pbar').classList.toggle('hide',!on);document.body.classList.toggle('pb',on);if(on&&S.song!=null)cue(SONGS[S.song][0]);({setup,starts,play,win})[S.phase]()}
+render();
+}
+</script><script src="https://open.spotify.com/embed/iframe-api/v1" async></script></body></html>
