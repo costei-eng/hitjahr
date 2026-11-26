@@ -48,6 +48,17 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:48px;border-radius:12px;b
 .sc .y{font:400 34px/1 'Tilt Neon';color:var(--cy)}.sc small{color:var(--mut);display:block}
 .win{text-align:center}.win .year{font-size:64px}
 .hide{display:none!important}
+.k{color:var(--rd);letter-spacing:1px;font-size:12px}
+.tl{display:flex;align-items:center;gap:6px;padding:12px 2px 6px}
+.tc{flex:none;width:76px;min-height:64px;border-radius:12px;background:#0e0e14;border:1.5px solid #2a2c40;display:grid;place-items:center;text-align:center;padding:6px 4px}
+.tc b{font:400 22px/1 'Tilt Neon';color:var(--cy)}.tc small{font-size:11px;color:var(--mut);line-height:1.2;overflow:hidden;max-height:2.4em}
+.gap{flex:none;width:52px;min-height:64px;padding:0;background:transparent;border:1.5px dashed #3a3d55;color:var(--mut);font-size:15px}
+.gap.me{background:var(--cy);color:#0a0a0e;border-style:solid}.gap.op{background:var(--rd);color:#fff;border-style:solid}
+.gap.right{outline:3px solid var(--ok);outline-offset:2px}
+.steal button.act{background:var(--rd);color:#fff}
+.mini{display:inline-flex;width:auto;min-height:36px;font-size:14px;padding:0 10px;background:#23253a;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.verdict{text-align:center;font-weight:700;font-size:18px;padding:10px;border-radius:12px}.okc{background:#3ddc8422;color:var(--ok)}.noc{background:#ff3b5c22;color:#ff8096}
 #pbar{position:fixed;left:0;right:0;bottom:0;background:#0a0a0ef2;border-top:1px solid #23253a;padding:10px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));z-index:5}
 #pin{max-width:560px;margin:0 auto;position:relative;height:80px;border-radius:12px;overflow:hidden}
 #mask{position:absolute;inset:0 76px 0 0;background:#15151c;display:flex;align-items:center;padding-left:14px;color:var(--mut);font-size:14px;z-index:2}
@@ -58,73 +69,103 @@ body.pb .wrap{padding-bottom:130px}
 {
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='hitjahr-v1';
+const KEY='hitjahr-v2', MAXK=5;
 let ctrl=null,pend=null,loaded=null,isPlaying=false;
-window.onSpotifyIframeApiReady=API=>{API.createController($('#emb'),{width:'100%',height:80,uri:pend||'spotify:track:'+SONGS[0][0]},c=>{ctrl=c;loaded=pend;c.addListener('playback_update',e=>{isPlaying=!e.data.isPaused;const cd=$('#card');if(cd)cd.classList.toggle('playing',isPlaying);const b=$('#sp');if(b)b.textContent=isPlaying?'❚❚ Pause':'▶ Song abspielen'});render()})};
+window.onSpotifyIframeApiReady=API=>{API.createController($('#emb'),{width:'100%',height:80,uri:pend||'spotify:track:'+SONGS[0][0]},c=>{ctrl=c;loaded=pend;c.addListener('playback_update',e=>{isPlaying=!e.data.isPaused;const cd=$('#card');if(cd)cd.classList.toggle('playing',isPlaying);const b=$('#sp');if(b&&b.tagName==='BUTTON')b.textContent=isPlaying?'❚❚ Pause':'▶ Song abspielen'});if(pend&&loaded!==pend){c.loadUri(pend);loaded=pend}render()})};
 function cue(id){const u='spotify:track:'+id;pend=u;if(ctrl&&loaded!==u){ctrl.loadUri(u);loaded=u}}
-let S=load()||{phase:'setup',players:[{n:'Bertram',c:0},{n:'Samira',c:0}],goal:10,deck:[],cur:0,song:null,rev:false,starts:[],hist:[]};
+let S=load()||{phase:'setup',players:[{n:'Bertram'},{n:'Samira'}],goal:10,chips:2,deck:[],cur:0,song:null,hist:[]};
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function draw(){if(!S.deck.length)S.deck=shuffle(SONGS.map((_,i)=>i));return S.deck.pop()}
+const Y=i=>SONGS[i][3];
 const eq='<div class="eq">'+'<i></i>'.repeat(12)+'</div>';
-function snap(){S.hist.push(JSON.stringify({players:S.players,cur:S.cur,song:S.song,rev:S.rev,deck:S.deck}));if(S.hist.length>20)S.hist.shift()}
-function undo(){const h=S.hist.pop();if(h)Object.assign(S,JSON.parse(h));render()}
-function scoreBar(){return '<div class="score">'+S.players.map((p,i)=>`<div class="chip${i===S.cur&&S.phase==='play'?' on':''}">${esc(p.n)}<b>${p.c}</b></div>`).join('')+'</div>'}
-
+function snap(){const{hist,...rest}=S;S.hist.push(JSON.stringify(rest));if(S.hist.length>25)S.hist.shift()}
+function undo(){const h=S.hist.pop();if(h){const hist=S.hist;S=JSON.parse(h);S.hist=hist;save()}render()}
+function newTurn(){S.song=draw();S.pick=null;S.ch=[];S.sel=null;S.res=null;S.bonus=false}
+function insert(p,i){p.t.push(i);p.t.sort((a,b)=>Y(a)-Y(b))}
+function fits(t,g,y){return(g===0||Y(t[g-1])<=y)&&(g===t.length||Y(t[g])>=y)}
+const dots=k=>'●'.repeat(k)+'<span style="opacity:.25">'+'●'.repeat(MAXK-k)+'</span>';
+function scoreBar(){return '<div class="score">'+S.players.map((p,i)=>`<div class="chip${i===S.cur&&S.phase==='play'?' on':''}">${esc(p.n)}<b>${p.t.length}</b> <span class="k">${dots(p.k)}</span></div>`).join('')+'</div>'}
+// Zeitstrahl: Karten und Lücken (Lücke g = vor Karte g)
+function line(pi,mode){
+ const p=S.players[pi],t=p.t,out=[];
+ for(let g=0;g<=t.length;g++){
+  if(mode){const own=S.pick===g,c=S.ch.find(x=>x.g===g);let lab='+',cls='gap';
+   if(own){lab='HIER';cls+=' me'} else if(c){lab=esc(S.players[c.p].n.slice(0,3));cls+=' op'}
+   if(S.res){const ok=fits(t,g,Y(S.song));if(ok)cls+=' right'}
+   out.push(`<button class="${cls}" data-g="${g}" ${S.res?'disabled':''} aria-label="Lücke ${g+1}">${lab}</button>`)}
+  if(g<t.length)out.push(`<div class="tc"><b>${Y(t[g])}</b><small>${esc(SONGS[t[g]][1])}</small></div>`)}
+ return `<div class="tl scroll">${out.join('')}</div>`}
 function setup(){
- app.innerHTML=`<h1>Hitjahr</h1><p class="sub">${SONGS.length} Welthits von ${SONGS[0][3]} bis ${SONGS[SONGS.length-1][3]} · Musik über Spotify</p>
- <div class="panel"><label>Spieler oder Teams</label><div class="plist" id="pl">${S.players.map((p,i)=>`<div class="prow"><input id="p${i}" value="${esc(p.n)}" aria-label="Spieler ${i+1}"><button data-del="${i}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
+ app.innerHTML=`<h1>Hitjahr</h1><p class="sub">${SONGS.length} Welthits von ${Y(0)} bis ${Y(SONGS.length-1)}</p>
+ <div class="panel"><label>Spieler oder Teams</label><div class="plist">${S.players.map((p,i)=>`<div class="prow"><input id="p${i}" value="${esc(p.n)}" aria-label="Spieler ${i+1}"><button data-del="${i}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
  <button class="ghost" id="add">+ Spieler hinzufügen</button>
- <div style="margin-top:14px"><label for="goal">Karten zum Sieg</label><input id="goal" type="number" min="3" max="30" value="${S.goal}"></div></div>
- <button id="go">Spiel starten</button>
- <p class="hint">Jede Person erhält zuerst eine offene Startkarte. Jahreszahlen und Chips führt ihr auf Papier, die App zählt die Karten.</p>`;
- const keep=()=>{S.players=S.players.map((p,i)=>({n:($('#p'+i).value||'').trim()||('Spieler '+(i+1)),c:0}));S.goal=Math.max(3,+$('#goal').value||10)};
- $('#add').onclick=()=>{keep();if(S.players.length<10)S.players.push({n:'Spieler '+(S.players.length+1),c:0});setup()};
+ <div class="row" style="margin-top:14px"><div><label for="goal">Karten zum Sieg</label><input id="goal" type="number" min="3" max="30" value="${S.goal}"></div><div><label for="chips">Start-Chips</label><input id="chips" type="number" min="0" max="5" value="${S.chips}"></div></div></div>
+ <button id="go">Spiel starten</button>`;
+ const keep=()=>{S.players=S.players.map((p,i)=>({n:($('#p'+i).value||'').trim()||('Spieler '+(i+1))}));S.goal=Math.max(3,+$('#goal').value||10);S.chips=Math.min(MAXK,Math.max(0,+$('#chips').value||0))};
+ $('#add').onclick=()=>{keep();if(S.players.length<10)S.players.push({n:'Spieler '+(S.players.length+1)});setup()};
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{keep();if(S.players.length>1)S.players.splice(+b.dataset.del,1);setup()});
- $('#go').onclick=()=>{keep();S.deck=shuffle(SONGS.map((_,i)=>i));S.starts=S.players.map(()=>draw());S.players.forEach(p=>p.c=1);S.cur=0;S.hist=[];S.phase='starts';save();render()};
+ $('#go').onclick=()=>{keep();S.deck=shuffle(SONGS.map((_,i)=>i));S.players.forEach(p=>{p.t=[draw()];p.k=S.chips});S.cur=0;S.hist=[];S.phase='starts';save();render()};
 }
 function starts(){
- app.innerHTML=`<h1>Startkarten</h1><p class="sub">Jede Person schreibt ihre Karte auf – sie ist der Anfang ihres Zeitstrahls.</p>
- <div class="list">${S.players.map((p,i)=>{const s=SONGS[S.starts[i]];return `<div class="sc"><div class="y">${s[3]}</div><div><b>${esc(p.n)}</b><small>${esc(s[1])} – ${esc(s[2])}</small></div></div>`}).join('')}</div>
+ app.innerHTML=`<h1>Startkarten</h1><p class="sub">Damit beginnt jeder Zeitstrahl.</p>
+ <div class="list">${S.players.map(p=>{const s=SONGS[p.t[0]];return `<div class="sc"><div class="y">${s[3]}</div><div><b>${esc(p.n)}</b><small>${esc(s[1])} – ${esc(s[2])}</small></div></div>`}).join('')}</div>
  <button id="go">Los geht's</button>`;
- $('#go').onclick=()=>{S.phase='play';S.song=draw();S.rev=false;save();render()};
+ $('#go').onclick=()=>{S.phase='play';newTurn();save();render()};
 }
 function play(){
- const p=S.players[S.cur], s=SONGS[S.song];
- const url='https://open.spotify.com/track/'+encodeURIComponent(s[0]);
- const others=S.players.map((o,i)=>i===S.cur?'':`<button data-steal="${i}">${esc(o.n)} klaut</button>`).join('');
- app.innerHTML=`<div class="top"><small>Noch ${S.deck.length} Songs im Stapel</small><div style="display:flex;gap:8px"><button class="ghost" id="undo">↶ Zurück</button><button class="ghost" id="menu">Menü</button></div></div>
- ${scoreBar()}
- <div class="turn">Dran: <b>${esc(p.n)}</b></div>
- ${S.rev?`<div class="card rev"><div><div class="year">${s[3]}</div><div class="art">${esc(s[1])}</div><div class="tit">${esc(s[2])}</div></div></div>
-  <div class="row"><button class="green" id="ok">✓ Richtig</button><button class="red" id="no">✗ Falsch</button></div>
-  ${S.players.length>1?`<div class="steal">${others}</div>`:''}
-  <p class="hint">Richtig: ${esc(p.n)} bekommt die Karte. Hat jemand mit einem Chip richtig getippt, auf «klaut» tippen.</p>`
- :`<div class="card" id="card">${eq}<div class="q">?</div></div>
+ const p=S.players[S.cur], s=SONGS[S.song], url='https://open.spotify.com/track/'+encodeURIComponent(s[0]);
+ let h=`<div class="top"><small>Noch ${S.deck.length} Songs</small><div style="display:flex;gap:8px"><button class="ghost" id="undo">↶ Zurück</button><button class="ghost" id="menu">Menü</button></div></div>${scoreBar()}
+ <div class="turn">Dran: <b>${esc(p.n)}</b></div>`;
+ if(!S.res){
+  const opp=S.players.map((o,i)=>i!==S.cur&&o.k>0&&!S.ch.some(c=>c.p===i)?`<button data-op="${i}" class="${S.sel===i?'act':''}">${esc(o.n)} setzt Chip</button>`:'').join('');
+  h+=`<div class="card" id="card">${eq}<div class="q">?</div></div>
   ${ctrl?'<button id="sp">▶ Song abspielen</button>':'<a class="btn" id="sp" href="'+url+'" target="_blank" rel="noopener">▶ Song in Spotify abspielen</a>'}
-  <button class="ghost" id="rev">Karte aufdecken</button>
-  <p class="hint">${ctrl?'Falls nichts tönt: einmal direkt auf den grünen Play-Knopf unten rechts tippen. Ohne Spotify-Login im Browser gibt es 30-Sekunden-Ausschnitte.':'Spotify-Player lädt … sonst öffnet der Knopf die Spotify-App.'}</p>`}`;
+  <div class="panel"><b>${S.sel!=null?esc(S.players[S.sel].n)+': Lücke für deinen Chip wählen':esc(p.n)+': Wo gehört der Song hin?'}</b>${line(S.cur,true)}
+  <p class="hint" style="text-align:left">Tippe auf ein + vor, zwischen oder nach den Jahren.</p>
+  ${S.players.length>1?`<div class="steal">${opp}</div>`:''}
+  ${S.ch.length?`<p class="hint" style="text-align:left">Gesetzt: ${S.ch.map(c=>esc(S.players[c.p].n)).join(', ')} <button class="mini" id="clr">Chips zurück</button></p>`:''}</div>
+  <button id="rev" ${S.pick==null?'disabled':''}>Aufdecken</button>
+  <div class="row"><button class="ghost" id="swap" ${p.k<1?'disabled':''}>Song tauschen (1 Chip)</button><button class="ghost" id="buy" ${p.k<3?'disabled':''}>Karte kaufen (3 Chips)</button></div>`;
+ } else {
+  const r=S.res, who=r.to!=null?S.players[r.to].n:null;
+  h+=`<div class="card rev"><div><div class="year">${s[3]}</div><div class="art">${esc(s[1])}</div><div class="tit">${esc(s[2])}</div></div></div>
+  <div class="verdict ${r.to===S.cur?'okc':'noc'}">${r.buy?esc(p.n)+' kauft die Karte':r.to===S.cur?'✓ Richtig – '+esc(p.n)+' bekommt die Karte':who?'✗ Falsch – '+esc(who)+' klaut die Karte':'✗ Falsch – die Karte ist weg'}</div>
+  <div class="panel"><b>Zeitstrahl ${esc(p.n)}</b>${line(S.cur,!r.buy)}</div>
+  <button class="${S.bonus?'green':'ghost'}" id="bonus" ${p.k>=MAXK&&!S.bonus?'disabled':''}>${S.bonus?'✓ ':''}Titel/Interpret erraten: +1 Chip</button>
+  <button id="next">Nächster Zug</button>`;
+ }
+ app.innerHTML=h;
  $('#undo').onclick=undo;$('#menu').onclick=menu;
- if(!S.rev){$('#sp').onclick=e=>{if(ctrl){e.preventDefault();ctrl.togglePlay()}else $('#card').classList.add('playing')};$('#rev').onclick=()=>{snap();S.rev=true;save();render()}}
- else{
-  const next=gain=>{snap();if(gain!=null)S.players[gain].c++;const w=S.players.findIndex(x=>x.c>=S.goal);if(w>=0){S.phase='win';S.winner=w;save();return render()}S.cur=(S.cur+1)%S.players.length;S.song=draw();S.rev=false;save();render();scrollTo(0,0)};
-  $('#ok').onclick=()=>next(S.cur);$('#no').onclick=()=>next(null);
-  app.querySelectorAll('[data-steal]').forEach(b=>b.onclick=()=>next(+b.dataset.steal));
+ if(!S.res){
+  $('#sp').onclick=e=>{if(ctrl){e.preventDefault();ctrl.togglePlay()}else $('#card').classList.add('playing')};
+  app.querySelectorAll('.gap').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;
+   if(S.sel!=null){if(g!==S.pick&&!S.ch.some(c=>c.g===g)){S.ch.push({p:S.sel,g});S.players[S.sel].k--;S.sel=null}}
+   else if(!S.ch.some(c=>c.g===g))S.pick=g;save();render()});
+  app.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const i=+b.dataset.op;S.sel=S.sel===i?null:i;render()});
+  if($('#clr'))$('#clr').onclick=()=>{S.ch.forEach(c=>S.players[c.p].k++);S.ch=[];save();render()};
+  $('#rev').onclick=()=>{if(S.pick==null)return;snap();const y=Y(S.song),t=p.t;let to=null;
+   if(fits(t,S.pick,y))to=S.cur;else{const c=S.ch.find(c=>fits(t,c.g,y));if(c)to=c.p}
+   S.res={to};if(to!=null)insert(S.players[to],S.song);save();render()};
+  $('#swap').onclick=()=>{snap();p.k--;S.song=draw();S.pick=null;save();render()};
+  $('#buy').onclick=()=>{snap();p.k-=3;S.ch.forEach(c=>S.players[c.p].k++);S.ch=[];insert(p,S.song);S.res={to:S.cur,buy:true};save();render()};
+ } else {
+  $('#bonus').onclick=()=>{S.bonus=!S.bonus;render()};
+  $('#next').onclick=()=>{snap();if(S.bonus)p.k=Math.min(MAXK,p.k+1);const w=S.players.findIndex(x=>x.t.length>=S.goal);
+   if(w>=0){S.phase='win';S.winner=w;save();return render()}S.cur=(S.cur+1)%S.players.length;newTurn();save();render();scrollTo(0,0)};
  }
 }
-function win(){
- const p=S.players[S.winner];
- app.innerHTML=`<h1>Gewonnen!</h1><div class="card rev win"><div><div class="year">${esc(p.n)}</div><div class="art">${p.c} Karten im Zeitstrahl</div></div></div>${scoreBar()}
+function win(){const p=S.players[S.winner];
+ app.innerHTML=`<h1>Gewonnen!</h1><div class="card rev win"><div><div class="year">${esc(p.n)}</div><div class="art">${p.t.length} Karten im Zeitstrahl</div></div></div>${scoreBar()}
  <button id="again">Neue Runde, gleiche Spieler</button><button class="ghost" id="undo">↶ Letzten Zug zurück</button>`;
- $('#again').onclick=()=>{S.phase='setup';render()};$('#undo').onclick=()=>{S.phase='play';undo()};
-}
+ $('#again').onclick=()=>{S.phase='setup';render()};$('#undo').onclick=undo}
 function menu(){
- app.innerHTML=`<h1>Menü</h1>${scoreBar()}
- <button id="back">Weiterspielen</button><button class="ghost" id="skip">Song überspringen</button><button class="ghost" id="new">Neues Spiel / Spieler ändern</button>
- <div class="panel"><b>Regeln kurz</b><p class="hint" style="text-align:left">Song hören, Karte im eigenen Zeitstrahl vor, zwischen oder nach den bisherigen Jahren einordnen. Aufdecken: stimmt die Stelle, gibt es die Karte. Mit einem Chip dürfen andere vor dem Aufdecken eine andere Stelle tippen und bei Erfolg die Karte klauen. Titel und Interpret richtig genannt: einen Chip nehmen. Wer zuerst ${S.goal} Karten hat, gewinnt.</p></div>`;
- $('#back').onclick=render;$('#skip').onclick=()=>{S.song=draw();S.rev=false;save();render()};
- $('#new').onclick=()=>{S.phase='setup';save();render()};
+ app.innerHTML=`<h1>Menü</h1>${scoreBar()}<button id="back">Weiterspielen</button>
+ ${S.players.map((p,i)=>`<div class="panel"><b>${esc(p.n)}</b> · ${p.t.length} Karten · ${p.k} Chips${line(i,false)}</div>`).join('')}
+ <button class="ghost" id="new">Neues Spiel / Spieler ändern</button>
+ <div class="panel"><b>Regeln</b><p class="hint" style="text-align:left">Song hören und mit + die Lücke im eigenen Zeitstrahl wählen: vor, zwischen oder nach den Jahren. Andere können vor dem Aufdecken einen Chip auf eine andere Lücke setzen; liegt du falsch und sie richtig, klauen sie die Karte. Gesetzte Chips sind weg. Titel/Interpret erraten gibt einen Chip (max. ${MAXK}). 1 Chip: Song tauschen. 3 Chips: Karte kaufen. Wer zuerst ${S.goal} Karten hat, gewinnt.</p></div>`;
+ $('#back').onclick=render;$('#new').onclick=()=>{S.phase='setup';save();render()};
 }
 function render(){const on=S.phase==='play';$('#pbar').classList.toggle('hide',!on);document.body.classList.toggle('pb',on);if(on&&S.song!=null)cue(SONGS[S.song][0]);({setup,starts,play,win})[S.phase]()}
 render();
