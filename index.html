@@ -102,7 +102,7 @@ body.pb .card.rev{min-height:120px}body.pb .card.rev .year{font-size:clamp(40px,
 {
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='hitjahr-v2', MAXK=5;
+const KEY='hitjahr-v3', VER='Version 6';
 const au=$('#au');let isPlaying=false,cache={},want=null;
 au.onplay=()=>{isPlaying=true;upd()};au.onpause=au.onended=()=>{isPlaying=false;upd()};
 function upd(){const cd=$('#card');if(cd)cd.classList.toggle('playing',isPlaying);const b=$('#sp');if(b)b.textContent=isPlaying?'❚❚ Pause':(cache[want]?'▶ Abspielen':cache[want]===null?'▶ In Spotify':'… lädt')}
@@ -113,7 +113,7 @@ function cue(i){want=i;if(i in cache){upd();return}cache[i]=undefined;const s=SO
   const best=r.find(x=>norm(x.artistName).includes(a)&&norm(x.trackName).includes(t))||r.find(x=>norm(x.artistName).includes(a))||r[0];done(best?best.previewUrl:null)};
  const sc=document.createElement('script');sc.src='https://itunes.apple.com/search?entity=song&limit=10&country=CH&term='+encodeURIComponent(s[1]+' '+s[2].replace(/\(.*?\)/g,''))+'&callback='+cb;
  sc.onerror=()=>done(null);document.body.appendChild(sc);setTimeout(()=>{if(cache[i]===undefined)done(null)},8000)}
-let S=load()||{phase:'setup',players:[{n:'Bertram'},{n:'Samira'}],goal:10,chips:2,deck:[],cur:0,song:null,hist:[]};
+let S=load()||{phase:'setup',players:[{n:'Bertram'},{n:'Samira'}],goal:10,chips:3,maxk:3,deck:[],cur:0,song:null,hist:[]};
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -125,7 +125,7 @@ function undo(){const h=S.hist.pop();if(h){const hist=S.hist;S=JSON.parse(h);S.h
 function newTurn(){try{au.pause()}catch(e){}isPlaying=false;S.song=draw();S.pick=null;S.ch=[];S.sel=null;S.res=null;S.bonus=[]}
 function insert(p,i){p.t.push(i);p.t.sort((a,b)=>Y(a)-Y(b))}
 function fits(t,g,y){return(g===0||Y(t[g-1])<=y)&&(g===t.length||Y(t[g])>=y)}
-const dots=k=>'●'.repeat(k)+'<span style="opacity:.25">'+'●'.repeat(MAXK-k)+'</span>';
+Object.defineProperty(window,'MAXK',{get:()=>S.maxk||3});const dots=k=>'●'.repeat(k)+'<span style="opacity:.25">'+'●'.repeat(MAXK-k)+'</span>';
 function scoreBar(){return '<div class="score">'+S.players.map((p,i)=>`<div class="chip${i===S.cur&&S.phase==='play'?' on':''}">${esc(p.n)} <b>${p.t.length}</b><span class="k">${p.k}●</span></div>`).join('')+'</div>'}
 // Zeitstrahl: Karten und Lücken (Lücke g = vor Karte g)
 function line(pi,mode){
@@ -141,9 +141,9 @@ function setup(){
  app.innerHTML=`<h1>Hitjahr</h1><p class="sub">${SONGS.length} Welthits von ${Y(0)} bis ${Y(SONGS.length-1)}</p>
  <div class="panel"><label>Spieler oder Teams</label><div class="plist">${S.players.map((p,i)=>`<div class="prow"><input id="p${i}" value="${esc(p.n)}" aria-label="Spieler ${i+1}"><button data-del="${i}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
  <button class="ghost" id="add">+ Spieler hinzufügen</button>
- <div class="row" style="margin-top:14px"><div><label for="goal">Karten zum Sieg</label><input id="goal" type="number" min="3" max="30" value="${S.goal}"></div><div><label for="chips">Start-Chips</label><input id="chips" type="number" min="0" max="5" value="${S.chips}"></div></div></div>
- <button id="go">Spiel starten</button>`;
- const keep=()=>{S.players=S.players.map((p,i)=>({n:($('#p'+i).value||'').trim()||('Spieler '+(i+1))}));S.goal=Math.max(3,+$('#goal').value||10);S.chips=Math.min(MAXK,Math.max(0,+$('#chips').value||0))};
+ <div class="row" style="margin-top:14px"><div><label for="goal">Karten zum Sieg</label><input id="goal" type="number" min="3" max="30" value="${S.goal}"></div><div><label for="chips">Chips pro Person</label><input id="chips" type="number" min="0" max="9" value="${S.chips}"></div></div></div>
+ <button id="go">Spiel starten</button><p class="hint">${VER} · Chips: Start = Maximum. Gesetzt oder ausgegeben ist weg; erraten gibt +1 bis zum Maximum.</p>`;
+ const keep=()=>{S.players=S.players.map((p,i)=>({n:($('#p'+i).value||'').trim()||('Spieler '+(i+1))}));S.goal=Math.max(3,+$('#goal').value||10);S.chips=Math.min(9,Math.max(0,+$('#chips').value||0));S.maxk=S.chips||3};
  $('#add').onclick=()=>{keep();if(S.players.length<10)S.players.push({n:'Spieler '+(S.players.length+1)});setup()};
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{keep();if(S.players.length>1)S.players.splice(+b.dataset.del,1);setup()});
  $('#go').onclick=()=>{keep();S.deck=shuffle(SONGS.map((_,i)=>i));S.players.forEach(p=>{p.t=[draw()];p.k=S.chips});S.cur=0;S.hist=[];S.phase='starts';save();render()};
