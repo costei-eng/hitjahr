@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hitjahr Musikspiel</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14121f"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hitjahr">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tilt+Neon&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -102,7 +103,7 @@ body.pb .card.rev{min-height:120px}body.pb .card.rev .year{font-size:clamp(40px,
 {
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='hitjahr-v4', VER='Version 7', PKEY='hitjahr-played';
+const KEY='hitjahr-v4', VER='Version 8', PKEY='hitjahr-played';
 const au=$('#au');let isPlaying=false,cache={},want=null;
 au.onplay=()=>{isPlaying=true;upd()};au.onpause=au.onended=()=>{isPlaying=false;upd()};
 function upd(){const cd=$('#card');if(cd)cd.classList.toggle('playing',isPlaying);const b=$('#sp');if(b)b.textContent=isPlaying?'❚❚ Pause':(cache[want]?'▶ Abspielen':cache[want]===null?'… sucht anderen Song':'… lädt')}
@@ -222,4 +223,4 @@ if(S.phase==='play'&&!S.res&&S.song!=null){S.song=draw();S.pick=null;S.ch&&S.ch.
 function render(){const on=S.phase==='play';document.body.classList.toggle('pb',on);document.body.classList.toggle('rv',on&&!!S.res);if(on&&S.song!=null){cue(S.song);prefetch()}({setup,starts,play,win})[S.phase]();upd()}
 render();
 }
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
