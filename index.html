@@ -121,7 +121,7 @@ function cue(i){want=i;if(i in cache){if(cache[i]===null)skipBad(i);upd();return
 // Kein Ausschnitt gefunden: still einen anderen Song ziehen (nie Spotify öffnen)
 function skipBad(i){if(S.phase!=='play'||S.res||S.song!==i)return;markPlayed(i);S.song=draw();save();render()}
 function prefetch(){const n=S.deck&&S.deck[S.deck.length-1];if(n!=null&&!(n in cache)){cache[n]=undefined;find(SONGS[n]).then(u=>cache[n]=u)}}
-let S=load()||{phase:'setup',players:[{n:'Bertram'},{n:'Samira'}],goal:10,chips:3,maxk:3,deck:[],cur:0,song:null,hist:[]};
+let S=load()||{phase:'setup',players:[{n:'Spieler 1'},{n:'Spieler 2'}],goal:10,chips:3,maxk:3,deck:[],cur:0,song:null,hist:[]};
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function played(){try{return JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){return[]}}
