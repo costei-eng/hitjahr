@@ -13,12 +13,13 @@ h2{font:700 19px/1.2 Cardo,Georgia,serif;color:var(--head)}.h a{font-size:13px;p
 .l{font-size:12.5px;color:var(--accent);font-weight:600}.n{font-size:16px;font-weight:600;color:var(--head);overflow-wrap:anywhere}.d{font-size:13.5px;color:var(--muted)}
 .p{text-align:right;white-space:nowrap;align-self:center;font-variant-numeric:tabular-nums}.p b{color:var(--head);font-size:16px;display:block}.p span,.p b small{font-weight:400;font-size:12.5px;color:var(--muted)}
 .m{padding:16px 14px;color:var(--muted)}.e{color:var(--red)}
-</style></head><body><header><div><h1 id="t"></h1><div id="st" role="status"></div></div><button id="r" aria-label="Neu laden">↻</button></header><main id="m"></main>
+nav{display:flex;gap:8px;padding:0 0 12px}nav:empty{display:none}nav button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:24px;font-weight:600}nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+</style></head><body><header><div><h1 id="t"></h1><div id="st" role="status"></div></div><button id="r" aria-label="Neu laden">↻</button></header><nav id="w" aria-label="Tag wählen"></nav><main id="m"></main>
 <script>
 var F='https://app.food2050.ch/de/zfv/sbb/',FT='/menu/week/mittagsverpflegung',Q='https://raw.githubusercontent.com/costei-eng/hitjahr/zmittag-daten/menues.json';
 var R=[['sole','SBB Sole',F+'sole'+FT],['luna','SBB Luna',F+'restaurant-luna'+FT],['gira','SBB Gira',F+'gira'+FT],['post','Post Espace','https://sv-gastronomie.ch/menu/Post,%20Restaurant%20Espace,%20Bern/Mittagsmen%C3%BC']];
-var S=null,busy=0,off=0,at=0,$=function(i){return document.getElementById(i)};
-function day(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+var S=null,busy=0,off=0,sel=0,seen="",at=0,$=function(i){return document.getElementById(i)};
+function day(d){var p=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var low=/^(al|alla|alle|con|di|e|ai|agli|mit|an|und|à|la|vom|auf|in|de)$/i;
 function nice(s){if(s!==s.toUpperCase())return s;return s.toLowerCase().split(' ').map(function(w,i){return i&&low.test(w)?w:/^(vip|bbq)$/.test(w)?w.toUpperCase():w.replace(/(^|[-("«])(\p{L})/gu,function(_,a,b){return a+b.toUpperCase()})}).join(' ')}
@@ -26,16 +27,20 @@ function key(s){return s.toLowerCase().replace(/[^\p{L}]/gu,'')}
 function pr(x){return x&&parseFloat(x)>0?x:''}
 function row(it,label,name,v){var d=el('div','i'+(v?' v':'')),a=el('div');if(label)a.append(el('div','l',label));if(name)a.append(el('div','n',name));if(it.desc)a.append(el('div','d',it.desc));d.append(a);
  var i=pr(it.int),e=pr(it.ext);if(i||e){var p=el('div','p'),b=el('b','',i||e);if(!i)b.prepend(el('small','','ext. '));p.append(b);if(i&&e)p.append(el('span','','ext. '+e));d.append(p)}return d}
+function next(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);do d.setDate(d.getDate()+1);while(d.getDay()%6===0);return d}
 function draw(){
- var now=new Date(),we=now.getDay()%6===0,T=S&&S.tage&&S.tage[day()]||{},um=R.map(function(r){return T[r[0]]&&T[r[0]].um||''}).filter(Boolean).sort()[0];
- $('t').textContent=now.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});$('r').disabled=!!busy;
+ var now=new Date(),we=now.getDay()%6===0;if(seen!==day(now)){seen=day(now);sel=0}
+ var nx=next(now),D=we||sel?nx:now,T=S&&S.tage&&S.tage[day(D)]||{},um=R.map(function(r){return T[r[0]]&&T[r[0]].um||''}).filter(Boolean).sort()[0];
+ var tm=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12),nav=$('w');nav.textContent='';
+ if(!we)['Heute',day(tm)===day(nx)?'Morgen':nx.toLocaleDateString('de-CH',{weekday:'long'})].forEach(function(x,i){var b=el('button','',x);b.setAttribute('aria-pressed',String(sel===i));b.onclick=function(){sel=i;draw();scrollTo(0,0)};nav.append(b)});
+ $('t').textContent=D.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});$('r').disabled=!!busy;
  var u=um?new Date(um):null,gl=u&&u.toDateString()===now.toDateString();
- $('st').textContent=we?'Am Wochenende geschlossen':busy&&!um?'Menüs werden geladen …':um?(off?'Offline · ':'')+'Stand '+(gl?'':u.toLocaleDateString('de-CH',{weekday:'short'})+' ')+u.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})+' · Preise in CHF, intern':'';
- var m=$('m');m.textContent='';if(we)return;
+ $('st').textContent=busy&&!um?'Menüs werden geladen …':um?(off?'Offline · ':'')+'Stand '+(gl?'':u.toLocaleDateString('de-CH',{weekday:'short'})+' ')+u.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})+' · Preise in CHF, intern':'';
+ var m=$('m');m.textContent='';
  R.forEach(function(r){var x=T[r[0]],s=el('section'),h=el('div','h');h.append(el('h2','',r[1]));var o=el('a','','Website');o.href=r[2];o.target='_blank';o.rel='noopener';o.setAttribute('aria-label',r[1]+' Website öffnen');h.append(o);s.append(h);
   if(x&&x.items&&x.items.length){var pb='',pn='';x.items.forEach(function(it){var g=/^(.+) (Vegi|Fleisch)$/i.exec(it.line),base=g?g[1]:'',same=g&&base===pb,n=nice(it.name),dup=same&&key(n)===pn;
     s.append(row(it,same?'':(g?base:it.line),dup?'':n,same));pb=base;pn=key(n)})}
-  else s.append(el('div','m'+(off&&!busy?' e':''),busy?'Wird geladen …':off?'Keine Verbindung. Mit ↻ nochmals versuchen.':'Kein Menü gefunden. Bitte auf der Website nachsehen.'));
+  else s.append(el('div','m'+(off&&!busy?' e':''),busy?'Wird geladen …':off?'Keine Verbindung. Mit ↻ nochmals versuchen.':D===now?'Kein Menü gefunden. Bitte auf der Website nachsehen.':'Noch kein Menü veröffentlicht.'));
   m.append(s)})}
 function load(){if(busy)return;busy=1;draw();fetch(Q+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){S=j;off=0;at=Date.now();try{localStorage.setItem('zmittag',JSON.stringify(j))}catch(e){}}).catch(function(){off=1}).then(function(){busy=0;draw()})}
 try{S=JSON.parse(localStorage.getItem('zmittag'))}catch(e){}
