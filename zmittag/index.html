@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zmittag Wankdorf</title><meta name="robots" content="noindex"><meta name="theme-color" content="#f4f4f5"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--accent:#7f715c;--chip:#eceae5;--text:#3f4245;--head:#111518;--muted:#63666a;--bg:#f4f4f5;--card:#fff;--line:#e2e2e4;--red:#9b3b2e}
+*{box-sizing:border-box;margin:0}body{max-width:620px;margin:0 auto;background:var(--bg);color:var(--text);font:15px/1.35 system-ui,sans-serif;padding:14px 12px 28px;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 4px 12px}
+h1{font:700 25px/1.15 Cardo,Georgia,serif;color:var(--head)}#st{font-size:13px;color:var(--muted);margin-top:2px}
+button{font:inherit;border:0;background:none;color:var(--accent);min-height:48px;min-width:48px}
+#r{background:var(--chip);border-radius:24px;font-size:22px;line-height:1}#r:disabled{opacity:.45}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.h{display:flex;align-items:center;justify-content:space-between;padding:0 2px 0 14px;border-bottom:1px solid var(--line)}
+h2{font:700 19px/1.2 Cardo,Georgia,serif;color:var(--head)}.h a{font-size:13px;padding:0 12px;min-height:48px;display:flex;align-items:center;color:var(--accent);text-decoration:none}
+.i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 14px}.i+.i{border-top:1px solid var(--line)}.i.v{border-top:0;padding-top:0}
+.l{font-size:12.5px;color:var(--accent);font-weight:600}.n{font-size:16px;font-weight:600;color:var(--head);overflow-wrap:anywhere}.d{font-size:13.5px;color:var(--muted)}
+.p{text-align:right;white-space:nowrap;align-self:center;font-variant-numeric:tabular-nums}.p b{color:var(--head);font-size:16px;display:block}.p span,.p b small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.m{padding:16px 14px;color:var(--muted)}.e{color:var(--red)}
+</style></head><body><header><div><h1 id="t"></h1><div id="st" role="status"></div></div><button id="r" aria-label="Neu laden">↻</button></header><main id="m"></main>
+<script>
+var F='https://app.food2050.ch/de/zfv/sbb/',FT='/menu/week/mittagsverpflegung',Q='https://raw.githubusercontent.com/costei-eng/hitjahr/zmittag-daten/menues.json';
+var R=[['sole','SBB Sole',F+'sole'+FT],['luna','SBB Luna',F+'restaurant-luna'+FT],['gira','SBB Gira',F+'gira'+FT],['post','Post Espace','https://sv-gastronomie.ch/menu/Post,%20Restaurant%20Espace,%20Bern/Mittagsmen%C3%BC']];
+var S=null,busy=0,off=0,at=0,$=function(i){return document.getElementById(i)};
+function day(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var low=/^(al|alla|alle|con|di|e|ai|agli|mit|an|und|à|la|vom|auf|in|de)$/i;
+function nice(s){if(s!==s.toUpperCase())return s;return s.toLowerCase().split(' ').map(function(w,i){return i&&low.test(w)?w:/^(vip|bbq)$/.test(w)?w.toUpperCase():w.replace(/(^|[-("«])(\p{L})/gu,function(_,a,b){return a+b.toUpperCase()})}).join(' ')}
+function key(s){return s.toLowerCase().replace(/[^\p{L}]/gu,'')}
+function pr(x){return x&&parseFloat(x)>0?x:''}
+function row(it,label,name,v){var d=el('div','i'+(v?' v':'')),a=el('div');if(label)a.append(el('div','l',label));if(name)a.append(el('div','n',name));if(it.desc)a.append(el('div','d',it.desc));d.append(a);
+ var i=pr(it.int),e=pr(it.ext);if(i||e){var p=el('div','p'),b=el('b','',i||e);if(!i)b.prepend(el('small','','ext. '));p.append(b);if(i&&e)p.append(el('span','','ext. '+e));d.append(p)}return d}
+function draw(){
+ var now=new Date(),we=now.getDay()%6===0,T=S&&S.tage&&S.tage[day()]||{},um=R.map(function(r){return T[r[0]]&&T[r[0]].um||''}).filter(Boolean).sort()[0];
+ $('t').textContent=now.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});$('r').disabled=!!busy;
+ var u=um?new Date(um):null,gl=u&&u.toDateString()===now.toDateString();
+ $('st').textContent=we?'Am Wochenende geschlossen':busy&&!um?'Menüs werden geladen …':um?(off?'Offline · ':'')+'Stand '+(gl?'':u.toLocaleDateString('de-CH',{weekday:'short'})+' ')+u.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})+' · Preise in CHF, intern':'';
+ var m=$('m');m.textContent='';if(we)return;
+ R.forEach(function(r){var x=T[r[0]],s=el('section'),h=el('div','h');h.append(el('h2','',r[1]));var o=el('a','','Website');o.href=r[2];o.target='_blank';o.rel='noopener';o.setAttribute('aria-label',r[1]+' Website öffnen');h.append(o);s.append(h);
+  if(x&&x.items&&x.items.length){var pb='',pn='';x.items.forEach(function(it){var g=/^(.+) (Vegi|Fleisch)$/i.exec(it.line),base=g?g[1]:'',same=g&&base===pb,n=nice(it.name),dup=same&&key(n)===pn;
+    s.append(row(it,same?'':(g?base:it.line),dup?'':n,same));pb=base;pn=key(n)})}
+  else s.append(el('div','m'+(off&&!busy?' e':''),busy?'Wird geladen …':off?'Keine Verbindung. Mit ↻ nochmals versuchen.':'Kein Menü gefunden. Bitte auf der Website nachsehen.'));
+  m.append(s)})}
+function load(){if(busy)return;busy=1;draw();fetch(Q+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){S=j;off=0;at=Date.now();try{localStorage.setItem('zmittag',JSON.stringify(j))}catch(e){}}).catch(function(){off=1}).then(function(){busy=0;draw()})}
+try{S=JSON.parse(localStorage.getItem('zmittag'))}catch(e){}
+$('r').onclick=load;document.addEventListener('visibilitychange',function(){if(!document.hidden){draw();if(Date.now()-at>6e5)load()}});load();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script></body></html>
