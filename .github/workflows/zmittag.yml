@@ -1,0 +1,33 @@
+name: Zmittag Menüs holen
+# Werktags zweimal am Vormittag (UTC; GitHub startet oft etwas später). Ergebnis: Branch «zmittag-daten», menues.json
+on:
+  schedule:
+    - cron: "17 5 * * 1-5"
+    - cron: "43 8 * * 1-5"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["zmittag/abruf/**", ".github/workflows/zmittag.yml"]
+permissions:
+  contents: write
+concurrency: zmittag
+jobs:
+  abruf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Browser einrichten
+        run: |
+          mkdir -p "$RUNNER_TEMP/z" && cp zmittag/abruf/* "$RUNNER_TEMP/z/" && cd "$RUNNER_TEMP/z"
+          npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1 && npx playwright install --with-deps --only-shell chromium
+      - name: Menüs lesen
+        run: |
+          git fetch --depth 1 origin zmittag-daten && git show FETCH_HEAD:menues.json > "$RUNNER_TEMP/alt.json" || echo '{"tage":{}}' > "$RUNNER_TEMP/alt.json"
+          cd "$RUNNER_TEMP/z" && node abruf.mjs "$RUNNER_TEMP/alt.json" "$RUNNER_TEMP/menues.json"
+      - name: Speichern
+        run: |
+          mkdir "$RUNNER_TEMP/d" && cd "$RUNNER_TEMP/d" && cp ../menues.json . && git init -q -b zmittag-daten
+          git config user.name "zmittag-bot" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add menues.json && git commit -qm "Menüs $(date -u +%F)"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" push -qf "https://github.com/${{ github.repository }}" zmittag-daten
