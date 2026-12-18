@@ -1,0 +1,197 @@
+{
+ "stand": "2026-12-18T15:17:55.949Z",
+ "tage": {
+  "2026-12-18": {
+   "sole": {
+    "items": [
+     {
+      "line": "Vegi",
+      "name": "PILZ ARANCINI",
+      "desc": "Kürbisragoût, Blattspinat, geröstete Kerne, Parmesanchip, Menüsalat",
+      "int": "9.90",
+      "ext": "14.90"
+     },
+     {
+      "line": "Menu",
+      "name": "CRISPY POULETBRUST",
+      "desc": "Cornflakesmantel, Gelbe Currysauce, Jasminreis, Gebackener Broccoli",
+      "int": "9.90",
+      "ext": "14.90"
+     },
+     {
+      "line": "Chefs choice",
+      "name": "FREE CHOICE BUFFET",
+      "desc": "Frei wählen, voll geniessen.",
+      "int": "0.00",
+      "ext": "0.00"
+     }
+    ],
+    "um": "2026-12-18T15:18:14.527Z"
+   },
+   "luna": {
+    "items": [
+     {
+      "line": "Hit",
+      "name": "WÄHEN BUFFET",
+      "desc": "Käsekuchen, Rahmspinatwähe mit Feta, Menüsalat",
+      "int": "9.90",
+      "ext": "14.90"
+     },
+     {
+      "line": "Asia Vegi",
+      "name": "CHOW FUN",
+      "desc": "Gebratenes Ei, Wok-Gemüse",
+      "int": "10.90",
+      "ext": "13.90"
+     },
+     {
+      "line": "Asia Fleisch",
+      "name": "CHOW FUN",
+      "desc": "Poulet, Wok-Gemüse",
+      "int": "10.90",
+      "ext": "13.90"
+     },
+     {
+      "line": "Bowl Vegi",
+      "name": "POWERBOWL",
+      "desc": "Catchfree Knusperli, Gemüse, Früchte, Tomatenvinaigrette",
+      "int": "12.90",
+      "ext": "15.90"
+     },
+     {
+      "line": "Bowl Fleisch",
+      "name": "POWER-BOWL",
+      "desc": "Lachstranche, Gemüse, Früchte, Tomatenvinaigrette",
+      "int": "12.90",
+      "ext": "15.90"
+     },
+     {
+      "line": "Wochen Burger",
+      "name": "CHEESE BURGER",
+      "desc": "Rindfleischburger, Cheddarkäse, Onion Rings, BBQ-Sauce, Salat oder Pommes frites",
+      "int": "13.90",
+      "ext": "15.90"
+     }
+    ],
+    "um": "2026-12-18T15:18:14.527Z"
+   },
+   "gira": {
+    "items": [
+     {
+      "line": "Insalata Del Giorno",
+      "name": "INSALATA MARRAKECH",
+      "desc": "Blattsalat, Couscous, Datteln, Dörraprikosen, Kichererbsen, Mandeln, Granatapfelkerne, Joghurt-Minz Dressing",
+      "int": "11.90",
+      "ext": "14.50"
+     },
+     {
+      "line": "Pasta Del Giorno",
+      "name": "PASTA AL SALMONE E LIMONE",
+      "desc": "Rauchlachs, Zitronen, Knoblauch, Dill, Menusalat",
+      "int": "11.90",
+      "ext": "14.50"
+     },
+     {
+      "line": "Pizza Del Giorno",
+      "name": "PIZZA DOLCE VITA",
+      "desc": "Tomatensauce, Mozzarella, Hinterschinken, Ananas, Oregano und Menusalat",
+      "int": "11.90",
+      "ext": "14.50"
+     }
+    ],
+    "um": "2026-12-18T15:18:14.527Z"
+   },
+   "post": {
+    "items": [
+     {
+      "line": "Chefs Choice",
+      "name": "Smashed Burger Friday - zum selber zusammenstellen",
+      "desc": "hausgemachter Burger (Rind) | vegan-Patty | Brioche-Bun | Sesam-Bun | Cheddar | Salat | Pickles | Zwiebeln | Jalapenos | scharfe Sauce | Burgersauce | Cole Slaw | Spiegelei | Fries",
+      "int": "15.60",
+      "ext": "19.20"
+     },
+     {
+      "line": "Postino",
+      "name": "Geschnetzeltes \"Zürcher Art\"",
+      "desc": "Poulet, Rösti | Menüsalat vom Salatbuffet",
+      "int": "9.90",
+      "ext": "13.80"
+     },
+     {
+      "line": "Green",
+      "name": "Pasta Polpette",
+      "desc": "Vollkornteigwaren, Dörrtomatensauce, Sojabällchen, Basilikum | Menüsalat vom Salatbuffet",
+      "int": "9.90",
+      "ext": "13.80"
+     }
+    ],
+    "um": "2026-12-18T15:18:14.527Z"
+   }
+  },
+  "2026-12-21": {
+   "sole": {
+    "items": [
+     {
+      "line": "Vegi",
+      "name": "FAJITAS",
+      "desc": "Gemüsefüllung, Cheddar,, Sauerrahm & Guacamole, Menüsalat",
+      "int": "9.90",
+      "ext": "14.90"
+     },
+     {
+      "line": "Menu",
+      "name": "PASTA PLAUSCH",
+      "desc": "Chez SBB, a discrétion, Menüsalat",
+      "int": "9.90",
+      "ext": "14.90"
+     },
+     {
+      "line": "Hit",
+      "name": "GREEN CURRY",
+      "desc": "Poulet, Wokgemüse, Basmatireis, Asia Salat, Sesamdressing",
+      "int": "11.90",
+      "ext": "15.90"
+     },
+     {
+      "line": "Chefs choice",
+      "name": "RIESENSCHNITZEL",
+      "desc": "vom Schwein, Pommes frites, Ketchup & Zitronenschnitz",
+      "int": "14.90",
+      "ext": "17.90"
+     }
+    ],
+    "um": "2026-12-18T15:18:21.676Z"
+   },
+   "post": {
+    "items": [
+     {
+      "line": "Street Food",
+      "name": "Chicken Tonkatsu",
+      "desc": "Panko-Pouletschenkelsteak, Sushi Reis, Cipolotti, Sesam, Teriyakisauce, Randen-Rettich",
+      "int": "15.60",
+      "ext": "19.20"
+     },
+     {
+      "line": "Postino",
+      "name": "Schweinsrahm-schnitzel",
+      "desc": "Rahmsauce, Nudeln | grüne Bohnen oder Menüsalat",
+      "int": "9.90",
+      "ext": "13.80"
+     },
+     {
+      "line": "Green",
+      "name": "Rotes Thaicurry",
+      "desc": "Planted, Gemüse, Basmatireis | Pak Choi oder Menüsalat",
+      "int": "9.90",
+      "ext": "13.80"
+     }
+    ],
+    "um": "2026-12-18T15:18:21.676Z"
+   }
+  }
+ },
+ "hinweise": [
+  "2026-12-21 luna: kein Menü",
+  "2026-12-21 gira: kein Menü"
+ ]
+}
