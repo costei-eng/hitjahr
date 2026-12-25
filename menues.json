@@ -1,0 +1,37 @@
+{
+ "stand": "2026-12-25T15:57:30.561Z",
+ "tage": {
+  "2026-12-25": {},
+  "2026-12-28": {
+   "post": {
+    "items": [
+     {
+      "line": "Postino",
+      "name": "Rindsfleischvogel",
+      "desc": "Portweinsauce Kartoffelstock | Rotkraut oder Menüsalat",
+      "int": "9.90",
+      "ext": "13.80"
+     },
+     {
+      "line": "Green",
+      "name": "Teriyaki Minced Balls",
+      "desc": "Vegetarische Hackbällchen, Teriyakisauce, Parfumreis, Bambussprossen, Sesam, Ingwer | Asia-Gemüse oder Menüsalat",
+      "int": "9.90",
+      "ext": "13.80"
+     }
+    ],
+    "um": "2026-12-25T15:59:07.880Z"
+   }
+  }
+ },
+ "hinweise": [
+  "2026-12-25 post: nichts gefunden – https://sv-gastronomie.ch/menu/Post,%20Restaurant%20Espace,%20Bern/Mittagsmen%C3%BC – SV RESTAURANT MENÜPLAN STANDORTE INFORMATIONEN account_circle DE Menüplan Mittagsmenü Nächste Woche Mo. 28.12. Di. 29.12. Mi. 30.12. Do. 31.12. Fr. 01.01. Chefs Choice . Street Food . Postino Rindsfleischvogel Portweinsauce Kartoffelstock | Rotkraut oder Menüsalat INT CHF 9.90 EXT CHF 13.80 Green Te",
+  "2026-12-25 sole: kein Menü",
+  "2026-12-25 luna: kein Menü",
+  "2026-12-25 gira: kein Menü",
+  "2026-12-25 post: kein Menü",
+  "2026-12-28 sole: kein Menü",
+  "2026-12-28 luna: kein Menü",
+  "2026-12-28 gira: kein Menü"
+ ]
+}
