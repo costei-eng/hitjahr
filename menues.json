@@ -1,0 +1,154 @@
+{
+ "stand": "2027-01-01T16:54:48.599Z",
+ "tage": {
+  "2027-01-01": {},
+  "2027-01-04": {
+   "sole": {
+    "items": [
+     {
+      "line": "Vegi",
+      "name": "PAD KRA PAO",
+      "desc": "Sojagehacktes, Duftreis, Thai Basilikum, Koriander & Sprossen",
+      "int": "9.90",
+      "ext": "14.90"
+     },
+     {
+      "line": "Menu",
+      "name": "LASAGNE",
+      "desc": "Rindfleisch, Béchamelsauce, Tomatensauce, Menüsalat",
+      "int": "9.90",
+      "ext": "14.90"
+     },
+     {
+      "line": "Hit",
+      "name": "ELSÄSSER FLAMMKUCHEN",
+      "desc": "Speck, Sauerrahm, rote Zwiebeln, Menüsalat",
+      "int": "11.90",
+      "ext": "15.90"
+     }
+    ],
+    "um": "2027-01-01T16:56:32.444Z"
+   },
+   "luna": {
+    "items": [
+     {
+      "line": "Hit",
+      "name": "PASTA PLAUSCH",
+      "desc": "Tomatensauce, Sauce Carbonara, Pesto rosso, Reibkäse, Menüsalat",
+      "int": "10.90",
+      "ext": "13.90"
+     },
+     {
+      "line": "Asia Vegi",
+      "name": "PAD KAPROW",
+      "desc": "Tempeh, Gemüse, Chili, Thaibasilikum, Jasminreis",
+      "int": "10.90",
+      "ext": "13.90"
+     },
+     {
+      "line": "Asia Fleisch",
+      "name": "PAD KAPROW",
+      "desc": "Poulet, Gemüse, Chili, Thaibasilikum, Jasminreis",
+      "int": "10.90",
+      "ext": "13.90"
+     },
+     {
+      "line": "Bowl Vegi",
+      "name": "SUPER BOWL",
+      "desc": "Gemüse-Bällchen, Lattich, Mais, Karotten, Thousand Islanddressing",
+      "int": "12.90",
+      "ext": "15.90"
+     },
+     {
+      "line": "Bowl Fleisch",
+      "name": "SUPER BOWL",
+      "desc": "Rindsmeatballs, Lattich, Thousand Islanddressing",
+      "int": "12.90",
+      "ext": "15.90"
+     },
+     {
+      "line": "Wochen Burger",
+      "name": "PULLED BEEF BURGER",
+      "desc": "gezupftes Rindfleisch, Cole Slaw, Zwiebeln, BBQ-Sauce, Pommes frites oder Salat",
+      "int": "13.90",
+      "ext": "15.90"
+     }
+    ],
+    "um": "2027-01-01T16:56:32.444Z"
+   },
+   "gira": {
+    "items": [
+     {
+      "line": "Insalata Del Giorno",
+      "name": "INSALATA DUE TIPI DI FUNGHI E VERDURE",
+      "desc": "Mischsalat, Gurken, Rüebli, Kabis, Zwiebeln, Croûtons, Zweierlei Champignons, Balsamico Dressing",
+      "int": "11.90",
+      "ext": "14.50"
+     },
+     {
+      "line": "Pasta Del Giorno",
+      "name": "PASTA CON GORGONZOLA E GUANCIALE FRITTO",
+      "desc": "Gorgonzolasauce, Cherrytomaten, Liscio, gebratene Specktranchen, Reibkäse, Menusalat",
+      "int": "11.90",
+      "ext": "14.50"
+     },
+     {
+      "line": "Pizza Del Giorno",
+      "name": "PIZZA LOPES",
+      "desc": "Tomatensauce, Mozzarella, Raclettekäse, junger Spinat, rosa Pfeffer, Oregano, Menüsalat",
+      "int": "11.90",
+      "ext": "14.50"
+     }
+    ],
+    "um": "2027-01-01T16:56:32.444Z"
+   },
+   "post": {
+    "items": [
+     {
+      "line": "Chefs Choice",
+      "name": "Sweet and Smoky Hot Dog",
+      "desc": "Laugensandwich, Rinds-Wienerli, Sauerkraut, Zwiebelpickles, Smoked-Honey-Sauce, Ofenkartoffeln",
+      "int": "14.90",
+      "ext": "18.50"
+     },
+     {
+      "line": "Street Food",
+      "name": "Farfalle al Pesto",
+      "desc": "Dörrtomaten-Pesto, Rucola, Oliven | Fenchelsalat",
+      "int": "14.90",
+      "ext": "18.50"
+     },
+     {
+      "line": "Postino",
+      "name": "Schweinsrahmschnitzel",
+      "desc": "Champignonrahmsauce, Nudeln | Romanesco oder Menüsalat",
+      "int": "9.90",
+      "ext": "13.80"
+     },
+     {
+      "line": "Green",
+      "name": "Hirsotto",
+      "desc": "Kürbis, Lauch, Baumnüsse, Crème fraîche | Menüsalat",
+      "int": "9.90",
+      "ext": "13.80"
+     },
+     {
+      "line": "Vegan Market",
+      "name": "Grünkohl-Energy-Balls",
+      "desc": "Minz-Dip, Gemüsereis, Zucchetti | Jus",
+      "int": "9.90",
+      "ext": "13.80"
+     }
+    ],
+    "um": "2027-01-01T16:56:32.444Z"
+   }
+  }
+ },
+ "hinweise": [
+  "2027-01-01 post: nichts gefunden – https://sv-gastronomie.ch/menu/Post,%20Restaurant%20Espace,%20Bern/Mittagsmen%C3%BC – SV RESTAURANT MENÜPLAN STANDORTE INFORMATIONEN account_circle DE Menüplan Mittagsmenü Nächste Woche Mo. 04.01. Di. 05.01. Mi. 06.01. Do. 07.01. Fr. 08.01. Chefs Choice Sweet and Smoky Hot Dog Laugensandwich, Rinds-Wienerli, Sauerkraut, Zwiebelpickles, Smoked-Honey-Sauce, Ofenkartoffeln INT CHF 14.90",
+  "2027-01-01 sole: kein Menü",
+  "2027-01-01 luna: kein Menü",
+  "2027-01-01 gira: kein Menü",
+  "2027-01-01 post: kein Menü"
+ ]
+}
